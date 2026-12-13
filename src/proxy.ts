@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Pages a signed-out visitor may open. Everything else needs a session. */
-const PUBLIC_PATHS = ["/login", "/register", "/verify", "/forgot-password", "/reset-password", "/invite/accept"];
+const PUBLIC_PATHS = ["/login", "/register", "/verify", "/forgot-password", "/reset-password", "/invite/accept", "/offline"];
 /** Pages a signed-in user has no reason to see. */
 const GUEST_ONLY_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
 

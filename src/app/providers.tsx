@@ -1,10 +1,12 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { AuthProvider } from "@/components/auth-provider";
+import { ConnectionStatus } from "@/components/connection-status";
+import { MotionPreferenceProvider } from "@/components/motion-preference";
+import { ServiceWorker } from "@/components/service-worker";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiError } from "@/lib/api";
@@ -29,12 +31,14 @@ export function Providers({ children, initialUser }: { children: React.ReactNode
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        <MotionConfig reducedMotion="user">
+        <MotionPreferenceProvider>
           <TooltipProvider delayDuration={300}>
             <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
             <Toaster position="bottom-right" richColors={false} closeButton />
+            <ServiceWorker />
+            <ConnectionStatus />
           </TooltipProvider>
-        </MotionConfig>
+        </MotionPreferenceProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

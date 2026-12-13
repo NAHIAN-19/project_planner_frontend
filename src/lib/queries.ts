@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, type QueryClient, queryOptions } from "@tanstack/react-query";
 import { peopleService, sessionsService } from "@/services/account";
 import { dashboardService } from "@/services/dashboard";
 import { projectsService, type ProjectFilters } from "@/services/projects";
@@ -49,4 +49,19 @@ export const peopleQueries = {
 
 export const sessionQueries = {
   list: () => queryOptions({ queryKey: ["sessions"], queryFn: sessionsService.list }),
+};
+
+/** The filters each list page opens with, so a hover prefetch fills the exact cache entry. */
+export const PROJECT_LIST_START: ProjectFilters = { page: 1, search: "", status: "", ordering: "-created_at" };
+export const TASK_LIST_START: TaskFilters = { page: 1, search: "", status: "", priority: "", mine: "", ordering: "due_date" };
+
+/**
+ * What each sidebar page reads first. Hovering or focusing its link fetches it,
+ * so the page usually opens with data instead of a skeleton. prefetchQuery skips
+ * the request when the cached copy is still fresh.
+ */
+export const ROUTE_PREFETCH: Record<string, (client: QueryClient) => void> = {
+  "/dashboard": (client) => void client.prefetchQuery(dashboardQueries.summary()),
+  "/projects": (client) => void client.prefetchQuery(projectQueries.list(PROJECT_LIST_START)),
+  "/tasks": (client) => void client.prefetchQuery(taskQueries.list(TASK_LIST_START)),
 };

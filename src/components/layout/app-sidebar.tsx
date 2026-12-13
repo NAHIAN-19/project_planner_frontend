@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { LayersIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,12 +21,14 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { ROUTE_PREFETCH } from "@/lib/queries";
 import { ACCOUNT_NAV, ADMIN_NAV, isActive, WORKSPACE_NAV, type NavItem } from "./nav";
 import { UserMenu } from "./user-menu";
 
 function NavGroup({ label, items, badges }: { label: string; items: NavItem[]; badges?: Record<string, number> }) {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const queryClient = useQueryClient();
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
@@ -34,7 +37,12 @@ function NavGroup({ label, items, badges }: { label: string; items: NavItem[]; b
           {items.map((item) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton asChild isActive={isActive(pathname, item.href)} tooltip={item.label}>
-                <Link href={item.href} onClick={() => setOpenMobile(false)}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpenMobile(false)}
+                  onPointerEnter={() => ROUTE_PREFETCH[item.href]?.(queryClient)}
+                  onFocus={() => ROUTE_PREFETCH[item.href]?.(queryClient)}
+                >
                   <item.icon />
                   <span>{item.label}</span>
                 </Link>

@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAction } from "@/hooks/use-action";
+import { useMarkRead } from "@/hooks/use-unread-notifications";
 import { formatDateTime, humanize, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { notificationsService } from "@/services/notifications";
@@ -75,10 +76,7 @@ export function NotificationsView() {
   };
   const query = useQuery({ ...optionsFor(page), placeholderData: (prev) => prev });
 
-  const markRead = useAction((ids: number[]) => notificationsService.markRead(ids), {
-    success: (res, ids) => (ids.length ? "" : `Marked ${res.marked_count} as read.`),
-    invalidate: [["notifications"], ["dashboard"]],
-  });
+  const markRead = useMarkRead();
 
   return (
     <>
