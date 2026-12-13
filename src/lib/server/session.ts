@@ -2,7 +2,7 @@ import "server-only";
 
 import type { NextRequest, NextResponse } from "next/server";
 import type { SessionUser } from "@/lib/types";
-import { API_ROOT, IS_PRODUCTION } from "./config";
+import { API_ROOT, COOKIE_SECURE } from "./config";
 
 /**
  * Tokens live in httpOnly cookies set by our route handlers, so client-side
@@ -21,7 +21,7 @@ const ONE_DAY = 60 * 60 * 24;
 const baseCookie = {
   httpOnly: true,
   sameSite: "lax" as const,
-  secure: IS_PRODUCTION,
+  secure: COOKIE_SECURE,
   path: "/",
 };
 
