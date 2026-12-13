@@ -40,12 +40,12 @@ export function ProjectDetail({ id }: { id: number }) {
 
   const update = useAction((input: Parameters<typeof projectsService.update>[1]) => projectsService.update(id, input), {
     success: "Project updated.",
-    invalidate: [["projects"]],
+    invalidate: [["projects"], ["dashboard"]],
     onSuccess: () => setEditing(false),
   });
   const remove = useAction(() => projectsService.remove(id), {
     success: "Project deleted.",
-    invalidate: [["projects", "list"]],
+    invalidate: [["projects", "list"], ["dashboard"]],
     onSuccess: () => router.replace("/projects"),
   });
 

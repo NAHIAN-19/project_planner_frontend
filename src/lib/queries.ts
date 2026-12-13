@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { dashboardService } from "@/services/dashboard";
 import { projectsService, type ProjectFilters } from "@/services/projects";
 import { tasksService, type TaskFilters } from "@/services/tasks";
 
@@ -28,4 +29,8 @@ export const taskQueries = {
     }),
   detail: (id: number) =>
     queryOptions({ queryKey: ["tasks", "detail", id], queryFn: () => tasksService.get(id), staleTime: 60_000 }),
+};
+
+export const dashboardQueries = {
+  summary: () => queryOptions({ queryKey: ["dashboard"], queryFn: dashboardService.get, staleTime: 30_000 }),
 };

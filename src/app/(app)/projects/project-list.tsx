@@ -36,7 +36,7 @@ export function ProjectList() {
 
   const create = useAction(projectsService.create, {
     success: "Project created.",
-    invalidate: [["projects", "list"]],
+    invalidate: [["projects", "list"], ["dashboard"]],
     onSuccess: (project) => router.push(`/projects/${project.id}`),
   });
 

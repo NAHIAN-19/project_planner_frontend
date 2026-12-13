@@ -35,7 +35,7 @@ export function StatusRequestsCard({ taskId, canRequest, canDecide }: Props) {
   });
   const decide = useAction(({ id, action }: Decision) => statusRequestsService.decide(id, action), {
     success: (_, { action }) => (action === "accept" ? "Request accepted. The task is completed." : "Request rejected."),
-    invalidate: [["tasks"]],
+    invalidate: [["tasks"], ["dashboard"]],
   });
 
   const hasPending = query.data?.results.some((r) => r.status === "pending");

@@ -6,12 +6,12 @@ import { FormActions } from "@/components/app/form-dialog";
 import { FormField, TextAreaField, TextField } from "@/components/app/form-field";
 import { LoadingButton } from "@/components/app/loading-button";
 import { SelectField } from "@/components/app/select-field";
-import { TASK_STATUSES, toOptions } from "@/components/status-options";
+import { TASK_PRIORITIES, TASK_STATUSES, toOptions } from "@/components/status-options";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-import type { ProjectMember, TaskInput, TaskStatus } from "@/lib/types";
+import type { ProjectMember, TaskInput, TaskPriority, TaskStatus } from "@/lib/types";
 
 interface TaskFormProps {
   members: ProjectMember[];
@@ -23,6 +23,7 @@ interface TaskFormProps {
 }
 
 const STATUS_OPTIONS = toOptions(TASK_STATUSES);
+const PRIORITY_OPTIONS = toOptions(TASK_PRIORITIES);
 
 export function TaskForm({ members, initial, submitLabel, loading, onSubmit, onCancel }: TaskFormProps) {
   const dueId = useId();
@@ -30,6 +31,7 @@ export function TaskForm({ members, initial, submitLabel, loading, onSubmit, onC
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [status, setStatus] = useState<TaskStatus>(initial?.status ?? "not_started");
+  const [priority, setPriority] = useState<TaskPriority>(initial?.priority ?? "medium");
   const [dueDate, setDueDate] = useState<string | null>(initial?.due_date ?? null);
   const [needApproval, setNeedApproval] = useState(initial?.need_approval ?? false);
   const [assignees, setAssignees] = useState<number[]>(initial?.assignees ?? []);
@@ -44,17 +46,18 @@ export function TaskForm({ members, initial, submitLabel, loading, onSubmit, onC
       onSubmit={(event) => {
         event.preventDefault();
         if (!valid) return;
-        onSubmit({ name: name.trim(), description, status, due_date: dueDate, need_approval: needApproval, assignees });
+        onSubmit({ name: name.trim(), description, status, priority, due_date: dueDate, need_approval: needApproval, assignees });
       }}
     >
       <FieldGroup className="gap-5">
         <TextField label="Name" required maxLength={255} autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         <TextAreaField label="Description" required rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-        <div className="grid gap-5 sm:grid-cols-[1fr_10rem]">
-          <FormField label="Due date" htmlFor={dueId}>
-            <DateTimePicker id={dueId} value={dueDate} onChange={setDueDate} required />
-          </FormField>
+        <FormField label="Due date" htmlFor={dueId}>
+          <DateTimePicker id={dueId} value={dueDate} onChange={setDueDate} required />
+        </FormField>
+        <div className="grid grid-cols-2 gap-3 sm:gap-5">
           <SelectField label="Status" value={status} onChange={setStatus} options={STATUS_OPTIONS} />
+          <SelectField label="Priority" value={priority} onChange={setPriority} options={PRIORITY_OPTIONS} />
         </div>
         <Field orientation="horizontal" className="rounded-lg border p-3">
           <FieldContent>

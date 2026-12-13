@@ -1,52 +1,124 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ListChecksIcon } from "lucide-react";
+import { KanbanSquareIcon, ListChecksIcon, ListIcon, UserIcon } from "lucide-react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { EntityList, EntityRow, ListToolbar } from "@/components/app/entity-list";
 import { FilterSelect } from "@/components/app/filter-select";
 import { PageHeader } from "@/components/app/page-header";
+import { PriorityIcon } from "@/components/app/priority";
 import { SearchInput } from "@/components/app/search-input";
 import { EmptyState, ErrorState, ListSkeleton } from "@/components/app/states";
 import { StatusBadge } from "@/components/app/status-badge";
-import { TASK_STATUSES, toOptions } from "@/components/status-options";
+import { TASK_PRIORITIES, TASK_STATUSES, toOptions } from "@/components/status-options";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useListState } from "@/hooks/use-list-state";
 import { dueLabel, isLate } from "@/lib/format";
 import { taskQueries } from "@/lib/queries";
-import type { TaskStatus } from "@/lib/types";
+import type { TaskPriority, TaskStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { TaskBoard } from "./task-board";
+
+export type TaskView = "list" | "board";
 
 const STATUS_OPTIONS = toOptions(TASK_STATUSES);
+const PRIORITY_OPTIONS = toOptions(TASK_PRIORITIES);
 const ORDERING = [
   { value: "due_date", label: "Due soonest" },
   { value: "-due_date", label: "Due latest" },
+  { value: "-priority_rank", label: "Highest priority" },
   { value: "-created_at", label: "Newest" },
 ];
 
-export function TaskList({ initialStatus }: { initialStatus: TaskStatus | "" }) {
-  const queryClient = useQueryClient();
-  const list = useListState({ status: initialStatus as TaskStatus | "", ordering: "due_date" });
+interface TaskListProps {
+  initialStatus: TaskStatus | "";
+  initialView: TaskView;
+  initialMine: boolean;
+}
 
-  const filtersFor = (page: number) => ({ page, search: list.debouncedSearch, ...list.filters });
-  const query = useQuery(taskQueries.list(filtersFor(list.page)));
-  const filtered = !!list.debouncedSearch || !!list.filters.status;
+export function TaskList({ initialStatus, initialView, initialMine }: TaskListProps) {
+  const queryClient = useQueryClient();
+  const list = useListState({
+    view: initialView as TaskView,
+    status: initialStatus as TaskStatus | "",
+    priority: "" as TaskPriority | "",
+    mine: (initialMine ? "true" : "") as "true" | "",
+    ordering: "due_date",
+  });
+  const { view, ...filters } = list.filters;
+  const isBoard = view === "board";
+
+  const filtersFor = (page: number) => ({ page, search: list.debouncedSearch, ...filters });
+  // The board groups by status itself, so it ignores the status filter.
+  const query = useQuery({ ...taskQueries.list(filtersFor(list.page)), enabled: !isBoard });
+  const filtered = !!list.debouncedSearch || !!filters.status || !!filters.priority || !!filters.mine;
 
   return (
     <>
-      <PageHeader title="Tasks" description="Tasks assigned to you and tasks in projects you own." />
+      <PageHeader
+        title="Tasks"
+        description="Tasks assigned to you and tasks in projects you own."
+        actions={
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={view}
+            onValueChange={(v) => v && list.setFilter("view", v as TaskView)}
+            aria-label="Layout"
+          >
+            <ToggleGroupItem value="list" aria-label="List view" className="px-3">
+              <ListIcon /> <span className="hidden sm:inline">List</span>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="board" aria-label="Board view" className="px-3">
+              <KanbanSquareIcon /> <span className="hidden sm:inline">Board</span>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        }
+      />
       <ListToolbar>
         <SearchInput value={list.search} onChange={list.setSearch} placeholder="Search tasks" />
-        <FilterSelect
-          label="Filter by status"
-          allLabel="All statuses"
-          value={list.filters.status}
-          onChange={(v) => list.setFilter("status", v as TaskStatus | "")}
-          options={STATUS_OPTIONS}
-        />
-        <FilterSelect label="Sort" value={list.filters.ordering} onChange={(v) => list.setFilter("ordering", v)} options={ORDERING} />
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {!isBoard && (
+            <FilterSelect
+              label="Filter by status"
+              allLabel="All statuses"
+              value={filters.status}
+              onChange={(v) => list.setFilter("status", v as TaskStatus | "")}
+              options={STATUS_OPTIONS}
+            />
+          )}
+          <FilterSelect
+            label="Filter by priority"
+            allLabel="Any priority"
+            value={filters.priority}
+            onChange={(v) => list.setFilter("priority", v as TaskPriority | "")}
+            options={PRIORITY_OPTIONS}
+          />
+          <FilterSelect
+            label="Sort"
+            value={filters.ordering}
+            onChange={(v) => list.setFilter("ordering", v)}
+            options={ORDERING}
+          />
+          <Toggle
+            variant="outline"
+            pressed={!!filters.mine}
+            onPressedChange={(on) => list.setFilter("mine", on ? "true" : "")}
+            aria-label="Only tasks assigned to me"
+            className="justify-start px-3 sm:justify-center"
+          >
+            <UserIcon /> Assigned to me
+          </Toggle>
+        </div>
       </ListToolbar>
 
-      {query.isLoading ? (
+      {isBoard ? (
+        <TaskBoard
+          filters={{ search: list.debouncedSearch, priority: filters.priority, mine: filters.mine, ordering: filters.ordering }}
+          quickActions={!!filters.mine}
+        />
+      ) : query.isLoading ? (
         <ListSkeleton />
       ) : query.error ? (
         <ErrorState error={query.error} />
@@ -54,7 +126,7 @@ export function TaskList({ initialStatus }: { initialStatus: TaskStatus | "" }) 
         <EmptyState
           icon={<ListChecksIcon />}
           title={filtered ? "No tasks match" : "No tasks yet"}
-          description={filtered ? "Try another search or status." : "Tasks show up here once you own a project or someone assigns you one."}
+          description={filtered ? "Try another search or filter." : "Tasks show up here once you own a project or someone assigns you one."}
         />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>
@@ -66,9 +138,11 @@ export function TaskList({ initialStatus }: { initialStatus: TaskStatus | "" }) 
                   key={task.id}
                   href={`/tasks/${task.id}`}
                   title={<span className={cn(done && "text-muted-foreground line-through")}>{task.name}</span>}
+                  subtitle={task.project_name}
                   onPrefetch={() => queryClient.prefetchQuery(taskQueries.detail(task.id))}
                   meta={
                     <>
+                      <PriorityIcon value={task.priority} />
                       <span className={cn("tabular-nums", isLate(task.due_date, done) && "text-destructive")}>
                         {dueLabel(task.due_date, done)}
                       </span>

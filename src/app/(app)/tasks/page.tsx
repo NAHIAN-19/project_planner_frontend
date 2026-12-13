@@ -6,7 +6,13 @@ import { TaskList } from "./task-list";
 export const metadata: Metadata = { title: "Tasks" };
 
 export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
-  const { status } = await searchParams;
+  const { status, view, mine } = await searchParams;
   const initialStatus = TASK_STATUSES.find((s) => s === status) ?? "";
-  return <TaskList initialStatus={initialStatus as TaskStatus | ""} />;
+  return (
+    <TaskList
+      initialStatus={initialStatus as TaskStatus | ""}
+      initialView={view === "board" ? "board" : "list"}
+      initialMine={mine === "true"}
+    />
+  );
 }

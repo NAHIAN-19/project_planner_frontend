@@ -77,7 +77,7 @@ export function NotificationsView() {
 
   const markRead = useAction((ids: number[]) => notificationsService.markRead(ids), {
     success: (res, ids) => (ids.length ? "" : `Marked ${res.data.marked_count} as read.`),
-    invalidate: [["notifications"]],
+    invalidate: [["notifications"], ["dashboard"]],
   });
 
   return (
