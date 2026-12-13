@@ -5,6 +5,8 @@ import type {
   Paginated,
   Project,
   ProjectInput,
+  ProjectMember,
+  ProjectRole,
   ProjectListItem,
   ProjectStatus,
 } from "@/lib/types";
@@ -30,6 +32,13 @@ export const projectsService = {
   update: async (id: number, input: Partial<ProjectInput> & { members?: number[] }) =>
     (await api<Envelope<Project>>(`projects/${id}`, { method: "PATCH", body: input })).data,
   remove: (id: number) => api<void>(`projects/${id}`, { method: "DELETE" }),
+
+  /** Owner only. Managers plan tasks and invite; members work on their own tasks. */
+  setRole: (projectId: number, membershipId: number, role: Exclude<ProjectRole, "owner">) =>
+    api<ProjectMember>(`projects/${projectId}/members/${membershipId}`, { method: "PATCH", body: { role } }),
+  /** The owner removes someone, or a member removes themself to leave. */
+  removeMember: (projectId: number, membershipId: number) =>
+    api<void>(`projects/${projectId}/members/${membershipId}`, { method: "DELETE" }),
 
   invitations: (projectId: number) =>
     api<Paginated<Invitation>>("projects/invite", { query: { project__id: projectId, ordering: "-created_at" } }),

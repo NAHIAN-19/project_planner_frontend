@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthForm, authLink } from "@/components/auth-form";
 import { useAuth } from "@/components/auth-provider";
-import { TextField } from "@/components/app/form-field";
+import { TextField, PasswordField } from "@/components/app/form-field";
 import { ApiError } from "@/lib/api";
 import { authService } from "@/services/auth";
 
@@ -59,9 +59,8 @@ export function LoginForm({ next, passwordReset }: { next?: string; passwordRese
       }
     >
       <TextField label="Username" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
-      <TextField
+      <PasswordField
         label="Password"
-        type="password"
         autoComplete="current-password"
         required
         value={password}

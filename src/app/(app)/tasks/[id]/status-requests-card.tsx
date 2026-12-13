@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { LoadingButton } from "@/components/app/loading-button";
+import { useAuth } from "@/components/auth-provider";
 import { SectionCard } from "@/components/app/section-card";
 import { ErrorState } from "@/components/app/states";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -17,19 +18,20 @@ interface Props {
   taskId: number;
   /** Assignee of a task that needs approval, while it is active. */
   canRequest: boolean;
-  /** Project owner. */
+  /** Project owner or manager. Nobody decides on their own request. */
   canDecide: boolean;
 }
 
 type Decision = { id: number; action: "accept" | "reject" };
 
 export function StatusRequestsCard({ taskId, canRequest, canDecide }: Props) {
+  const { user } = useAuth();
   const [reason, setReason] = useState("");
   const key = ["tasks", "detail", taskId, "status-requests"];
   const query = useQuery({ queryKey: key, queryFn: () => statusRequestsService.list(taskId) });
 
   const create = useAction((text: string) => statusRequestsService.create(taskId, text), {
-    success: "Completion requested. The project owner will be notified.",
+    success: "Completion requested. Whoever created the task will be notified.",
     invalidate: [key],
     onSuccess: () => setReason(""),
   });
@@ -83,7 +85,7 @@ export function StatusRequestsCard({ taskId, canRequest, canDecide }: Props) {
               <p className="mt-1.5 text-xs text-muted-foreground" title={formatDateTime(req.request_time)}>
                 {timeAgo(req.request_time)}
               </p>
-              {canDecide && req.status === "pending" && (
+              {canDecide && req.status === "pending" && req.user !== user?.id && (
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <LoadingButton
                     size="sm"

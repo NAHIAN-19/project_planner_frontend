@@ -21,6 +21,9 @@ export interface TaskFilters {
   mine?: "true" | "";
   search?: string;
   ordering?: string;
+  /** ISO datetimes bounding due_date, used by the calendar to load one month. */
+  due_date__gte?: string;
+  due_date__lte?: string;
 }
 
 /** Statuses an assignee may set themselves. */

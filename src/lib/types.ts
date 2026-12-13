@@ -48,8 +48,10 @@ export interface ProjectMember {
   user_id: number;
   joined_at: string;
   membership_url: string | null;
-  role: "owner" | "member";
+  role: ProjectRole;
 }
+
+export type ProjectRole = "owner" | "manager" | "member";
 
 export interface Project extends ProjectListItem {
   created_at: string;
@@ -57,6 +59,8 @@ export interface Project extends ProjectListItem {
   total_member_count: number;
   owner: { id: number; username: string };
   members: ProjectMember[];
+  /** The signed-in user's role here; null for staff viewing a project they're not in. */
+  my_role: ProjectRole | null;
 }
 
 export interface ProjectInput {

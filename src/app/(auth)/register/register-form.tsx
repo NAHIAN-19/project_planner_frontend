@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthForm, authLink } from "@/components/auth-form";
-import { TextField } from "@/components/app/form-field";
+import { TextField, PasswordField } from "@/components/app/form-field";
 import { authService, type RegisterInput } from "@/services/auth";
 
 const EMPTY: RegisterInput = { username: "", email: "", password: "", password2: "", first_name: "", last_name: "" };
@@ -59,10 +59,9 @@ export function RegisterForm() {
       </div>
       <TextField label="Username" autoComplete="username" required value={form.username} onChange={set("username")} />
       <TextField label="Email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} />
-      <TextField label="Password" type="password" autoComplete="new-password" required value={form.password} onChange={set("password")} />
-      <TextField
+      <PasswordField label="Password" autoComplete="new-password" required value={form.password} onChange={set("password")} />
+      <PasswordField
         label="Confirm password"
-        type="password"
         autoComplete="new-password"
         required
         value={form.password2}

@@ -22,9 +22,7 @@ import { cn } from "@/lib/utils";
 import { tasksService } from "@/services/tasks";
 
 /** The backend only allows new tasks while a project is active. */
-const ACCEPTS_TASKS = new Set(["in_progress", "overdue"]);
-
-export function ProjectTasksCard({ project, isOwner }: { project: Project; isOwner: boolean }) {
+export function ProjectTasksCard({ project, canManage }: { project: Project; canManage: boolean }) {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
@@ -37,14 +35,12 @@ export function ProjectTasksCard({ project, isOwner }: { project: Project; isOwn
     onSuccess: () => setCreating(false),
   });
 
-  const canCreate = isOwner && ACCEPTS_TASKS.has(project.status);
 
   return (
     <SectionCard
       title="Tasks"
-      description={isOwner && !canCreate ? "Set the project to In progress to add tasks." : undefined}
       action={
-        canCreate && (
+        canManage && (
           <Button size="sm" variant="outline" onClick={() => setCreating(true)}>
             <PlusIcon /> New task
           </Button>
