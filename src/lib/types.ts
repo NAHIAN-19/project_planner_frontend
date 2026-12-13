@@ -272,6 +272,7 @@ export type OtpPurpose = "REGISTRATION" | "EMAIL_CHANGE" | "PASSWORD_RESET";
 export interface Plan {
   id: number;
   name: "basic" | "pro" | "enterprise";
+  label: string;
   description: string | null;
   price: string;
   duration_days: number;
@@ -281,18 +282,76 @@ export interface Plan {
 
 export interface Subscription {
   id: number;
-  user: number;
   plan: Plan;
   start_date: string;
   end_date: string | null;
   is_active: boolean;
+  cancel_at_period_end: boolean;
+  /** free: Basic. card: renews through Stripe. manual: paid one period at a time. */
+  billing: "free" | "card" | "manual";
 }
+
+export type PaymentStatus = "pending" | "succeeded" | "failed" | "rejected";
+export type PaymentMethod = "card" | "bank_transfer" | "bkash" | "nagad" | "other";
 
 export interface Payment {
   id: number;
-  subscription: number;
+  plan: Plan | null;
   amount: string;
+  currency: string;
   date: string;
+  provider: "stripe" | "manual";
+  payment_method: PaymentMethod;
+  status: PaymentStatus;
+  reference: string;
+  note: string;
+  review_note: string;
+  reviewed_at: string | null;
+}
+
+export interface AdminPayment extends Payment {
+  user: { id: number; username: string; email: string };
+  reviewed_by: string | null;
+}
+
+export interface BillingConfig {
+  currency: string;
+  stripe_enabled: boolean;
+  stripe_publishable_key: string | null;
+  manual_enabled: boolean;
+  manual_methods: { value: PaymentMethod; label: string }[];
+  manual_instructions: string;
+}
+
+// ---------- Support ----------
+
+export type TicketStatus = "open" | "answered" | "closed";
+export type TicketCategory = "billing" | "account" | "bug" | "feature" | "other";
+
+export interface SupportTicket {
+  id: number;
+  subject: string;
+  category: TicketCategory;
+  category_label: string;
+  status: TicketStatus;
+  created_at: string;
+  updated_at: string;
+  user: string;
+  message_count: number | null;
+  last_message_at: string | null;
+}
+
+export interface SupportMessage {
+  id: number;
+  body: string;
+  from_staff: boolean;
+  created_at: string;
+  /** null on a staff reply when you aren't staff: it shows as "Support". */
+  author: string | null;
+}
+
+export interface SupportTicketDetail extends SupportTicket {
+  messages: SupportMessage[];
 }
 
 // ---------- Admin ----------

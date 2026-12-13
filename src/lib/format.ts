@@ -51,6 +51,6 @@ export function initials(name: string | null | undefined) {
     .join("");
 }
 
-export function formatMoney(value: string | number | null | undefined) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(value ?? 0));
+export function formatMoney(value: string | number | null | undefined, currency = "usd") {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase() }).format(Number(value ?? 0));
 }

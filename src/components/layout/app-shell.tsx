@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
@@ -14,7 +15,15 @@ import { NotificationsPopover } from "./notifications-popover";
 
 export function AppShell({ children, defaultOpen }: { children: React.ReactNode; defaultOpen: boolean }) {
   const { user, loading } = useAuth();
-  const onLive = useCallback((n: LiveNotification) => toast(n.title, { description: n.body }), []);
+  const router = useRouter();
+  const onLive = useCallback(
+    (n: LiveNotification) => {
+      // Only same-site paths become a View button.
+      const url = n.url && n.url.startsWith("/") && !n.url.startsWith("//") ? n.url : null;
+      toast(n.title, { description: n.body, action: url ? { label: "View", onClick: () => router.push(url) } : undefined });
+    },
+    [router],
+  );
   useLiveNotifications(!!user, onLive);
 
   if (loading) {
