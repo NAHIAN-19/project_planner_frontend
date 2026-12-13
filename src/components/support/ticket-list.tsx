@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LifeBuoyIcon, MessageSquareIcon } from "lucide-react";
+import { MessageSquareIcon } from "lucide-react";
 import { useState } from "react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { EntityList, EntityRow, ListToolbar } from "@/components/app/entity-list";
@@ -48,7 +48,7 @@ export function TicketList({ scope, emptyAction }: TicketListProps) {
         <ErrorState error={query.error} />
       ) : !query.data?.results.length ? (
         <EmptyState
-          icon={<LifeBuoyIcon />}
+          illustration="support"
           title={status === "active" ? "No open requests" : "No requests here"}
           description={
             scope ? "Requests from people show up here." : status === "active" ? "Ask us anything and we'll reply on this page." : undefined

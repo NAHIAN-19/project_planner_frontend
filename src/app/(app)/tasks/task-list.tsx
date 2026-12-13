@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarDaysIcon, KanbanSquareIcon, ListChecksIcon, ListIcon, UserIcon } from "lucide-react";
+import { CalendarDaysIcon, KanbanSquareIcon, ListIcon, UserIcon } from "lucide-react";
+import Link from "next/link";
 import { DataPagination } from "@/components/app/data-pagination";
 import { EntityList, EntityRow, ListToolbar } from "@/components/app/entity-list";
 import { FilterSelect } from "@/components/app/filter-select";
@@ -11,6 +12,7 @@ import { SearchInput } from "@/components/app/search-input";
 import { EmptyState, ErrorState, ListSkeleton } from "@/components/app/states";
 import { StatusBadge } from "@/components/app/status-badge";
 import { TASK_PRIORITIES, TASK_STATUSES, toOptions } from "@/components/status-options";
+import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useListState } from "@/hooks/use-list-state";
@@ -55,6 +57,13 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
   // The board groups by status itself, so it ignores the status filter.
   const query = useQuery({ ...taskQueries.list(filtersFor(list.page)), enabled: view === "list" });
   const filtered = !!list.debouncedSearch || !!filters.status || !!filters.priority || !!filters.mine;
+  // Keeps the chosen view and sort, which aren't filters.
+  const clearFilters = () => {
+    list.setSearch("");
+    list.setFilter("status", "");
+    list.setFilter("priority", "");
+    list.setFilter("mine", "");
+  };
 
   return (
     <>
@@ -135,9 +144,20 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
         <ErrorState error={query.error} />
       ) : !query.data?.results.length ? (
         <EmptyState
-          icon={<ListChecksIcon />}
+          illustration={filtered ? "search" : "tasks"}
           title={filtered ? "No tasks match" : "No tasks yet"}
           description={filtered ? "Try another search or filter." : "Tasks show up here once you manage a project or someone assigns you one."}
+          action={
+            filtered ? (
+              <Button variant="outline" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            ) : (
+              <Button asChild variant="outline">
+                <Link href="/projects">Go to projects</Link>
+              </Button>
+            )
+          }
         />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>

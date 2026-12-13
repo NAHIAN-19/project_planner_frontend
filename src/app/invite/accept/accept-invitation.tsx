@@ -34,7 +34,7 @@ export function AcceptInvitation({ token }: { token: string }) {
   return (
     <main className="flex min-h-svh items-center justify-center bg-muted/40 px-4 py-10">
       <FadeIn className="w-full max-w-sm">
-        <div className="mb-6 flex items-center justify-center gap-2 font-semibold tracking-tight">
+        <div className="mb-6 flex items-center justify-center gap-2 font-semibold">
           <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <LayersIcon className="size-4" />
           </span>
@@ -44,7 +44,7 @@ export function AcceptInvitation({ token }: { token: string }) {
           <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-muted">
             <MailOpenIcon className="size-5" />
           </span>
-          <h1 className="text-lg font-semibold tracking-tight">You&apos;re invited to a project</h1>
+          <h1 className="text-lg font-semibold">You&apos;re invited to a project</h1>
           {!token ? (
             <Alert variant="destructive" className="text-left">
               <AlertCircleIcon />

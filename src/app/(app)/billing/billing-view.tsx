@@ -141,7 +141,7 @@ export function BillingView({ checkout }: { checkout: "success" | "cancelled" | 
                   {plan.description && <CardDescription>{plan.description}</CardDescription>}
                 </CardHeader>
                 <CardContent className="flex-1 space-y-4">
-                  <p className="text-3xl font-semibold tracking-tight tabular-nums">
+                  <p className="text-3xl font-semibold tabular-nums">
                     {formatMoney(plan.price, config.data?.currency)}
                     <span className="text-sm font-normal text-muted-foreground"> / {plan.duration_days} days</span>
                   </p>

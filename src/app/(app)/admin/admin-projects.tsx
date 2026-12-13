@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderKanbanIcon, Trash2Icon } from "lucide-react";
+import { Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
@@ -59,7 +59,18 @@ export function AdminProjects() {
       ) : query.error ? (
         <ErrorState error={query.error} />
       ) : !query.data?.results.length ? (
-        <EmptyState icon={<FolderKanbanIcon />} title="No projects found" />
+        <EmptyState
+          illustration={list.isFiltered ? "search" : "projects"}
+          title="No projects found"
+          description={list.isFiltered ? "Try another search or status." : undefined}
+          action={
+            list.isFiltered && (
+              <Button variant="outline" onClick={list.reset}>
+                Clear filters
+              </Button>
+            )
+          }
+        />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>
           <Card className="gap-0 py-0">

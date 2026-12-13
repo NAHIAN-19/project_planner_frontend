@@ -43,7 +43,7 @@ function Stat({ label, value, href, icon: Icon, tone }: StatProps) {
       className={cn(
         "gap-0 p-4 sm:p-5",
         href &&
-          "transition-[border-color,box-shadow] duration-150 group-hover:border-foreground/20 group-hover:shadow-sm group-focus-visible:ring-[3px] group-focus-visible:ring-ring/50",
+          "transition-[border-color,box-shadow] duration-150 group-hover:border-foreground/20 group-hover:shadow-sm group-focus-visible:ring-[3px] group-focus-visible:ring-ring/70",
       )}
     >
       <div className="flex items-center justify-between text-muted-foreground">

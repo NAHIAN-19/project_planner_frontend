@@ -24,7 +24,16 @@ export function useListState<F extends Record<string, string>>(initialFilters: F
     setPage(1);
   }, []);
 
+  /** Clears the search and every filter, for a "Clear filters" action on an empty list. */
+  const reset = useCallback(() => {
+    setSearchValue("");
+    setFilters(initialFilters);
+    setPage(1);
+    // initialFilters is a literal at each call site; reading it once is intended.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const isFiltered = !!debouncedSearch || Object.values(filters).some(Boolean);
 
-  return { page, setPage, search, setSearch, debouncedSearch, filters, setFilter, isFiltered };
+  return { page, setPage, search, setSearch, debouncedSearch, filters, setFilter, isFiltered, reset };
 }

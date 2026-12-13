@@ -65,7 +65,7 @@ export function ProjectDetail({ id }: { id: number }) {
       <FadeIn className="mb-6 flex items-start justify-between gap-4 sm:mb-8">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{project.name}</h1>
+            <h1 className="text-xl font-semibold break-words sm:text-2xl">{project.name}</h1>
             <StatusBadge value={project.status} />
           </div>
           <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">

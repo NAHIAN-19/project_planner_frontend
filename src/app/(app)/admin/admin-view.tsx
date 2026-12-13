@@ -1,10 +1,11 @@
 "use client";
 
-import { ShieldAlertIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { PageHeader } from "@/components/app/page-header";
 import { EmptyState } from "@/components/app/states";
 import { useAuth } from "@/components/auth-provider";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminOverview } from "./admin-overview";
 import { AdminPayments } from "./admin-payments";
@@ -17,7 +18,18 @@ export function AdminView({ initialTab = "overview" }: { initialTab?: string }) 
   const [tab, setTab] = useState(initialTab);
 
   if (user?.role !== "admin") {
-    return <EmptyState icon={<ShieldAlertIcon />} title="Admins only" description="This page is only for administrators." />;
+    return (
+      <EmptyState
+        illustration="locked"
+        title="Admins only"
+        description="This page is only for administrators."
+        action={
+          <Button asChild variant="outline">
+            <Link href="/dashboard">Back to dashboard</Link>
+          </Button>
+        }
+      />
+    );
   }
 
   // Only the open tab mounts, so each tab fetches its data when first shown.

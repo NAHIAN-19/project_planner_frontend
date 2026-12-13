@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckIcon, ReceiptIcon, XIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { ListToolbar } from "@/components/app/entity-list";
@@ -77,9 +77,22 @@ export function AdminPayments() {
         <ErrorState error={query.error} />
       ) : !query.data?.results.length ? (
         <EmptyState
-          icon={<ReceiptIcon />}
+          illustration="payments"
           title={status === "pending" ? "Nothing to review" : "No payments found"}
           description={status === "pending" ? "Bank and mobile money payments show up here when someone sends one." : undefined}
+          action={
+            status !== "pending" && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setStatus("pending");
+                  setPage(1);
+                }}
+              >
+                Show pending
+              </Button>
+            )
+          }
         />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>

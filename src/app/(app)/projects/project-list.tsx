@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderKanbanIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DataPagination } from "@/components/app/data-pagination";
@@ -67,10 +67,18 @@ export function ProjectList() {
         <ErrorState error={query.error} />
       ) : !query.data?.results.length ? (
         <EmptyState
-          icon={<FolderKanbanIcon />}
+          illustration={list.isFiltered ? "search" : "projects"}
           title={list.isFiltered ? "No projects match" : "No projects yet"}
           description={list.isFiltered ? "Try another search or status." : "Create a project to start planning."}
-          action={!list.isFiltered && newButton}
+          action={
+            list.isFiltered ? (
+              <Button variant="outline" onClick={list.reset}>
+                Clear filters
+              </Button>
+            ) : (
+              newButton
+            )
+          }
         />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>
