@@ -3,6 +3,7 @@ import {
   CreditCardIcon,
   FolderKanbanIcon,
   LayoutDashboardIcon,
+  LifeBuoyIcon,
   ListChecksIcon,
   SettingsIcon,
   ShieldIcon,
@@ -24,6 +25,7 @@ export const WORKSPACE_NAV: NavItem[] = [
 export const ACCOUNT_NAV: NavItem[] = [
   { href: "/notifications", label: "Notifications", icon: BellIcon },
   { href: "/billing", label: "Billing", icon: CreditCardIcon },
+  { href: "/support", label: "Support", icon: LifeBuoyIcon },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];
 

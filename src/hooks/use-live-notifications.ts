@@ -43,6 +43,11 @@ export function useLiveNotifications(enabled: boolean, onMessage: (notification:
               queryClient.invalidateQueries({ queryKey: ["notifications"] });
               // A notification usually means a task or project changed; only an open dashboard refetches.
               queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+              // Payment and support updates carry a link to the page they change.
+              const url = typeof data.url === "string" ? data.url : "";
+              if (url.startsWith("/billing")) queryClient.invalidateQueries({ queryKey: ["billing"] });
+              if (url.startsWith("/admin")) queryClient.invalidateQueries({ queryKey: ["admin", "payments"] });
+              if (url.startsWith("/support")) queryClient.invalidateQueries({ queryKey: ["support"] });
             }
           } catch {
             // Ignore malformed frames.
