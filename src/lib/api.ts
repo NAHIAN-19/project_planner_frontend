@@ -1,12 +1,17 @@
 /** Browser-side HTTP client. All calls go through this app's /api routes. */
+import { envelopeMessage, fieldErrors, unwrap } from "./envelope";
 
 export class ApiError extends Error {
+  /** First message per form field, when the server rejected the input. */
+  readonly fields: Record<string, string>;
+
   constructor(
     message: string,
     public status: number,
     public data: unknown,
   ) {
     super(message);
+    this.fields = fieldErrors(data);
   }
 }
 
@@ -35,9 +40,11 @@ function toQueryString(query?: Query) {
   return qs ? `?${qs}` : "";
 }
 
-/** Flattens DRF error shapes ({detail}, {error}, {field: [msg]}, envelopes) into one sentence. */
+/** One sentence for an error body: the envelope's message, or older DRF shapes ({detail}, {field: [msg]}). */
 export function errorMessage(data: unknown, fallback = "Something went wrong. Please try again."): string {
   if (!data) return fallback;
+  const fromEnvelope = envelopeMessage(data);
+  if (fromEnvelope) return fromEnvelope;
   if (typeof data === "string") return data;
   if (Array.isArray(data)) return data.map((item) => errorMessage(item, "")).filter(Boolean).join(" ") || fallback;
   if (typeof data !== "object") return fallback;
@@ -86,9 +93,9 @@ async function request<T>(url: string, options: InternalOptions = {}): Promise<T
     if (res.status === 401 && notifyUnauthorized && typeof window !== "undefined") {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
-    throw new ApiError(errorMessage(data), res.status, data);
+    throw new ApiError(errorMessage(data, res.status >= 500 ? undefined : "That didn't work. Please check and try again."), res.status, data);
   }
-  return data as T;
+  return unwrap<T>(data);
 }
 
 /** Calls Django through the proxy. `path` is relative to /api/v1, e.g. "projects/12". */

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { callBackend } from "@/lib/server/backend";
 import { clearSession, COOKIE, getAccessToken } from "@/lib/server/session";
+import { success } from "@/lib/envelope";
 
 export async function POST(request: NextRequest) {
   const refresh = request.cookies.get(COOKIE.refresh)?.value;
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
   } catch {
     // Backend unreachable: still clear the local session.
   }
-  const response = NextResponse.json({ message: "Signed out." });
+  const response = NextResponse.json(success({ message: "Signed out." }, "Signed out."));
   clearSession(response);
   return response;
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { unwrap } from "../envelope";
 
 import type { NextRequest, NextResponse } from "next/server";
 import type { SessionUser } from "@/lib/types";
@@ -77,7 +78,7 @@ async function refreshAccessToken(refresh: string): Promise<TokenPair | null> {
     cache: "no-store",
   });
   if (!res.ok) return null;
-  const data = (await res.json()) as TokenPair;
+  const data = unwrap<TokenPair>(await res.json());
   return { access: data.access, refresh: data.refresh };
 }
 

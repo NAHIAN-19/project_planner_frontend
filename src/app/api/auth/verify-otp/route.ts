@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { backendUnavailable, callBackend } from "@/lib/server/backend";
 import { getAccessToken, setResetToken, setSession } from "@/lib/server/session";
 import type { OtpPurpose, SessionUser } from "@/lib/types";
+import { success } from "@/lib/envelope";
 
 type VerifyResponse =
   | (SessionUser & { access: string; refresh: string }) // REGISTRATION
@@ -22,16 +23,16 @@ export async function POST(request: NextRequest) {
     const data = result.data;
     if (data && "access" in data) {
       const { access, refresh, ...user } = data;
-      const response = NextResponse.json({ user });
+      const response = NextResponse.json(success({ user }));
       setSession(response, { access, refresh }, user);
       return response;
     }
     if (data && "reset_token" in data) {
-      const response = NextResponse.json({ message: data.message });
+      const response = NextResponse.json(success({ message: data.message }, data.message));
       setResetToken(response, data.reset_token);
       return response;
     }
-    return NextResponse.json({ message: "Verified." });
+    return NextResponse.json(success({ message: "Verified." }, "Verified."));
   } catch {
     return backendUnavailable();
   }
