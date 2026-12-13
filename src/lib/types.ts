@@ -1,0 +1,241 @@
+/** Shapes returned by the Django API (see the serializers in each apps/ package). */
+
+export type Role = "admin" | "user";
+
+export interface SessionUser {
+  id: number;
+  username: string;
+  email: string;
+  role: Role;
+}
+
+export interface Paginated<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
+/** Envelope used by the projects and notifications views. */
+export interface Envelope<T> {
+  message: string;
+  code: number;
+  data: T;
+}
+
+/** Envelope used by the tasks views. */
+export interface StatusEnvelope<T> {
+  status: string;
+  message: string;
+  data: T;
+}
+
+// ---------- Projects ----------
+
+export type ProjectStatus = "not_started" | "in_progress" | "completed" | "on_hold" | "overdue";
+
+export interface ProjectListItem {
+  id: number;
+  name: string;
+  description: string | null;
+  status: ProjectStatus;
+  due_date: string | null;
+}
+
+export interface ProjectMember {
+  id: number;
+  user: string;
+  user_id: number;
+  joined_at: string;
+  membership_url: string | null;
+  role: "owner" | "member";
+}
+
+export interface Project extends ProjectListItem {
+  created_at: string;
+  total_tasks: number;
+  total_member_count: number;
+  owner: { id: number; username: string };
+  members: ProjectMember[];
+}
+
+export interface ProjectInput {
+  name: string;
+  description: string;
+  due_date: string | null;
+  status: ProjectStatus;
+}
+
+export interface Invitation {
+  id: number;
+  project: number;
+  email: string;
+  project_name: string;
+  inviter_email: string;
+  inviter_name: string;
+  created_at: string;
+  expires_at: string;
+  accepted: boolean;
+  accepted_at: string | null;
+}
+
+// ---------- Tasks ----------
+
+export type TaskStatus = "not_started" | "in_progress" | "completed" | "overdue";
+
+export interface TaskListItem {
+  id: number;
+  name: string;
+  due_date: string | null;
+  status: TaskStatus;
+}
+
+export interface TaskAssignment {
+  id: number;
+  user: number;
+  username: string;
+  assigned_at: string;
+  membership_url: string | null;
+}
+
+export interface Task extends TaskListItem {
+  description: string;
+  project: number;
+  created_at: string;
+  updated_at: string;
+  total_assignees: number;
+  need_approval: boolean;
+  assigned_by: number;
+  approved_by: number | null;
+  assignments_: TaskAssignment[];
+}
+
+export interface TaskInput {
+  name: string;
+  description: string;
+  status: TaskStatus;
+  due_date: string | null;
+  need_approval: boolean;
+  assignees: number[];
+}
+
+export interface Comment {
+  id: number;
+  task: { id: number; name: string };
+  author: number;
+  author_username: string;
+  content: string;
+  created_at: string;
+  reply_count: number;
+  has_replies: boolean;
+}
+
+export interface StatusChangeRequest {
+  id: number;
+  task: { id: number; name: string };
+  user: number;
+  user_username: string;
+  request_time: string;
+  reason: string | null;
+  status: "pending" | "approved" | "rejected";
+  approved_by: number | null;
+}
+
+// ---------- Notifications ----------
+
+export interface Notification {
+  id: number;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+  notification_type: string;
+  priority: "low" | "medium" | "high";
+}
+
+export interface NotificationPreferences {
+  user: number;
+  preferences: Record<string, boolean>;
+}
+
+/** Message pushed over the notifications WebSocket. */
+export interface LiveNotification {
+  title: string;
+  body: string;
+  url?: string | null;
+}
+
+// ---------- Users ----------
+
+export interface Profile {
+  user: {
+    id: number;
+    username: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    email_verified: boolean;
+    plan: string | null;
+  };
+  address: string | null;
+  city: string | null;
+  country: string | null;
+  date_of_birth: string | null;
+  first_name: string;
+  last_name: string;
+  profile_picture: string | null;
+  phone_number: string | null;
+  owned_projects_count: number;
+  participated_projects_count: number;
+}
+
+export type OtpPurpose = "REGISTRATION" | "EMAIL_CHANGE" | "PASSWORD_RESET";
+
+// ---------- Subscriptions ----------
+
+export interface Plan {
+  id: number;
+  name: "basic" | "pro" | "enterprise";
+  description: string | null;
+  price: string;
+  duration_days: number;
+  max_projects: number;
+  max_members_per_project: number;
+}
+
+export interface Subscription {
+  id: number;
+  user: number;
+  plan: Plan;
+  start_date: string;
+  end_date: string | null;
+  is_active: boolean;
+}
+
+export interface Payment {
+  id: number;
+  subscription: number;
+  amount: string;
+  date: string;
+}
+
+// ---------- Admin ----------
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: Role;
+  is_active: boolean;
+}
+
+export interface AdminProject extends ProjectListItem {
+  /** Owner's username */
+  owner: string;
+}
+
+export interface CountByKey {
+  count: number;
+  [key: string]: string | number | null;
+}

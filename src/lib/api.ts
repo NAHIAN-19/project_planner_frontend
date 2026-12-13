@@ -1,0 +1,103 @@
+/** Browser-side HTTP client. All calls go through this app's /api routes. */
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public data: unknown,
+  ) {
+    super(message);
+  }
+}
+
+export const UNAUTHORIZED_EVENT = "pp:unauthorized";
+
+type Query = Record<string, string | number | boolean | null | undefined>;
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  query?: Query;
+}
+
+interface InternalOptions extends RequestOptions {
+  /** Broadcast a 401 so the app can send the user back to the sign-in page. */
+  notifyUnauthorized?: boolean;
+}
+
+function toQueryString(query?: Query) {
+  if (!query) return "";
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
+/** Flattens DRF error shapes ({detail}, {error}, {field: [msg]}, envelopes) into one sentence. */
+export function errorMessage(data: unknown, fallback = "Something went wrong. Please try again."): string {
+  if (!data) return fallback;
+  if (typeof data === "string") return data;
+  if (Array.isArray(data)) return data.map((item) => errorMessage(item, "")).filter(Boolean).join(" ") || fallback;
+  if (typeof data !== "object") return fallback;
+
+  const record = data as Record<string, unknown>;
+  for (const key of ["detail", "error", "errors", "non_field_errors"]) {
+    if (record[key]) return errorMessage(record[key], fallback);
+  }
+  // Envelopes: {message, data: {error}} or {status, message, data: {errors}}
+  if (record.data && typeof record.data === "object") {
+    const nested = errorMessage(record.data, "");
+    if (nested) return nested;
+  }
+  const fieldErrors = Object.entries(record)
+    .filter(([key]) => !["message", "code", "status", "data"].includes(key))
+    .map(([field, value]) => {
+      const text = errorMessage(value, "");
+      return text ? `${field.replace(/_/g, " ")}: ${text}` : "";
+    })
+    .filter(Boolean);
+  if (fieldErrors.length) return fieldErrors.join(" ");
+  return typeof record.message === "string" ? record.message : fallback;
+}
+
+async function request<T>(url: string, options: InternalOptions = {}): Promise<T> {
+  const { method = "GET", body, query, notifyUnauthorized = false } = options;
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const res = await fetch(`${url}${toQueryString(query)}`, {
+    method,
+    headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
+    credentials: "same-origin",
+  });
+
+  const text = await res.text();
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+
+  if (!res.ok) {
+    if (res.status === 401 && notifyUnauthorized && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
+    throw new ApiError(errorMessage(data), res.status, data);
+  }
+  return data as T;
+}
+
+/** Calls Django through the proxy. `path` is relative to /api/v1, e.g. "projects/12". */
+export function api<T>(path: string, options?: RequestOptions) {
+  const clean = path.replace(/^\/+|\/+$/g, "");
+  return request<T>(`/api/proxy/${clean}`, { ...options, notifyUnauthorized: true });
+}
+
+/** Calls this app's own auth route handlers (they manage the session cookies). */
+export function authApi<T>(path: string, options?: RequestOptions) {
+  return request<T>(`/api/auth/${path}`, { method: "POST", ...options });
+}
