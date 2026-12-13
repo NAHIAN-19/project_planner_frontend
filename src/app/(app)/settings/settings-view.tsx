@@ -23,6 +23,7 @@ import { humanize, initials } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { profileService, type ProfileUpdate } from "@/services/account";
 import { authService } from "@/services/auth";
+import { AppearanceCard } from "./appearance-card";
 import { DevicesCard } from "./devices-card";
 
 const PROFILE_KEY = ["profile"];
@@ -170,6 +171,27 @@ function PrivacyCard({ profile }: { profile: Profile }) {
   );
 }
 
+const STORAGE = [
+  { name: "Sign-in", detail: "Three cookies that keep you signed in for up to a day. Scripts can't read them." },
+  { name: "Password reset", detail: "A cookie that lasts 15 minutes while you set a new password." },
+  { name: "Preferences", detail: "Your theme and motion choice, kept in this browser only." },
+];
+
+function CookiesCard() {
+  return (
+    <SectionCard title="Cookies and storage" description="Only what the app needs to work. Nothing for ads or tracking.">
+      <dl className="grid gap-3 text-sm">
+        {STORAGE.map((item) => (
+          <div key={item.name} className="grid gap-0.5 sm:grid-cols-[8rem_1fr] sm:gap-4">
+            <dt className="font-medium">{item.name}</dt>
+            <dd className="text-muted-foreground">{item.detail}</dd>
+          </div>
+        ))}
+      </dl>
+    </SectionCard>
+  );
+}
+
 function EmailForm({ profile }: { profile: Profile }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -271,16 +293,23 @@ export function SettingsView({ emailChanged }: { emailChanged: boolean }) {
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="devices">Devices</TabsTrigger>
+          <TabsTrigger value="appearance">Appearance</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <FadeIn className="grid max-w-2xl gap-6">
             <ProfileForm profile={profile} />
             <PrivacyCard profile={profile} />
+            <CookiesCard />
           </FadeIn>
         </TabsContent>
         <TabsContent value="devices">
           <FadeIn className="max-w-2xl">
             <DevicesCard />
+          </FadeIn>
+        </TabsContent>
+        <TabsContent value="appearance">
+          <FadeIn className="max-w-2xl">
+            <AppearanceCard />
           </FadeIn>
         </TabsContent>
         <TabsContent value="security">

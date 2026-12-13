@@ -8,16 +8,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useAction } from "@/hooks/use-action";
-import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
+import { useMarkRead, useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { timeAgo } from "@/lib/format";
-import { notificationsService } from "@/services/notifications";
 
 export function NotificationsPopover() {
   const [open, setOpen] = useState(false);
   const unread = useUnreadNotifications();
   const count = unread.data?.count ?? 0;
-  const markAll = useAction(() => notificationsService.markRead(), { invalidate: [["notifications"], ["dashboard"]] });
+  const markAll = useMarkRead();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -33,7 +31,7 @@ export function NotificationsPopover() {
         <div className="flex items-center justify-between px-4 py-3">
           <p className="text-sm font-medium">Notifications</p>
           {count > 0 && (
-            <Button variant="ghost" size="xs" onClick={() => markAll.mutate()} disabled={markAll.isPending}>
+            <Button variant="ghost" size="xs" onClick={() => markAll.mutate([])} disabled={markAll.isPending}>
               <CheckCheckIcon /> Mark all read
             </Button>
           )}

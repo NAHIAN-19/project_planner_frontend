@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import type { SessionUser } from "@/lib/types";
+import { MOTION_BOOT_SCRIPT } from "@/lib/motion-boot";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -11,6 +12,12 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "Project Planner", template: "%s · Project Planner" },
   description: "Plan projects, assign tasks and keep your team in sync.",
+  applicationName: "Project Planner",
+  appleWebApp: { capable: true, title: "Planner", statusBarStyle: "default" },
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -37,6 +44,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const initialUser = await sessionUser();
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-svh font-sans">
         <Providers initialUser={initialUser}>{children}</Providers>
       </body>
