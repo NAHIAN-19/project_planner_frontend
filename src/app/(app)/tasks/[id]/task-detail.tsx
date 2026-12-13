@@ -67,7 +67,7 @@ export function TaskDetail({ id }: { id: number }) {
   if (taskQuery.isLoading) return <DetailSkeleton />;
   if (taskQuery.error || !task) return <ErrorState error={taskQuery.error} />;
 
-  const can = projectPermissions(project?.my_role, project?.status);
+  const can = projectPermissions(project?.my_access, project?.status);
   const canManage = can.manageTasks;
   const isAssignee = !!user && task.assignments_.some((a) => a.user === user.id);
   const isActive = task.status === "in_progress" || task.status === "overdue";

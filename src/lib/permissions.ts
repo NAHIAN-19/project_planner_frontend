@@ -1,36 +1,45 @@
-import type { ProjectRole, ProjectStatus } from "@/lib/types";
+import type { PermissionCode, ProjectAccess, ProjectStatus } from "@/lib/types";
+
+export const OWNER_RANK = 100;
+export const MAX_ROLE_RANK = 99;
 
 /**
- * What a role may do in a project. Mirrors the API's checks so the UI only
- * offers actions that will succeed; the API still enforces every one.
+ * What the signed-in user may do in a project, from the access the API sends.
+ * The UI only offers actions that will succeed; the API still enforces every one.
  */
-export function projectPermissions(role: ProjectRole | null | undefined, status?: ProjectStatus) {
-  const isOwner = role === "owner";
-  const manages = isOwner || role === "manager";
+export function projectPermissions(access: ProjectAccess | null | undefined, status?: ProjectStatus) {
+  const has = (code: PermissionCode | "project.delete") => !!access?.permissions.includes(code);
   // On-hold and completed projects are locked; a not-started project can still be planned.
   const open = status !== "on_hold" && status !== "completed";
   return {
-    editProject: isOwner && status !== "completed",
-    deleteProject: isOwner,
-    changeRoles: isOwner && open,
-    removeMembers: isOwner && open,
-    leave: !!role && !isOwner,
-    manageTasks: manages && open,
-    invite: manages && open,
-    decideRequests: manages,
+    rank: access?.rank ?? 0,
+    isOwner: !!access?.is_owner,
+    editProject: has("project.edit") && status !== "completed",
+    deleteProject: has("project.delete"),
+    replaceMembers: !!access?.is_owner && status !== "completed",
+    assignRoles: has("role.assign") && open,
+    manageRoles: has("role.manage"),
+    removeMembers: has("member.remove") && open,
+    leave: !!access && !access.is_owner,
+    manageTasks: has("task.manage") && open,
+    invite: has("member.invite") && open,
+    decideRequests: has("request.decide"),
+    /** Permissions you can hand out when creating or editing a role. */
+    grantable: (access?.permissions ?? []).filter((code): code is PermissionCode => code !== "project.delete"),
   };
 }
 
 export type ProjectPermissions = ReturnType<typeof projectPermissions>;
 
-/** Rows of the permissions overview, from most to least privileged. */
-export const ROLE_CAPABILITIES: Array<{ label: string; roles: ProjectRole[] }> = [
-  { label: "Edit or delete the project", roles: ["owner"] },
-  { label: "Change roles and remove members", roles: ["owner"] },
-  { label: "Create, edit and assign tasks", roles: ["owner", "manager"] },
-  { label: "Invite people", roles: ["owner", "manager"] },
-  { label: "Approve completion requests", roles: ["owner", "manager"] },
-  { label: "Work on assigned tasks and comment", roles: ["owner", "manager", "member"] },
-];
+/** Short labels for permission chips; the API sends the longer description. */
+export const PERMISSION_LABEL: Record<PermissionCode, string> = {
+  "project.edit": "Edit project",
+  "task.manage": "Manage tasks",
+  "request.decide": "Approve requests",
+  "member.invite": "Invite",
+  "member.remove": "Remove members",
+  "role.assign": "Assign roles",
+  "role.manage": "Manage roles",
+};
 
-export const ROLE_LABEL: Record<ProjectRole, string> = { owner: "Owner", manager: "Manager", member: "Member" };
+export const PERMISSION_ORDER = Object.keys(PERMISSION_LABEL) as PermissionCode[];

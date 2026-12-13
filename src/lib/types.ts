@@ -42,16 +42,64 @@ export interface ProjectListItem {
   due_date: string | null;
 }
 
+export type PermissionCode =
+  | "project.edit"
+  | "task.manage"
+  | "request.decide"
+  | "member.invite"
+  | "member.remove"
+  | "role.assign"
+  | "role.manage";
+
+export interface RoleSummary {
+  /** null only for a member the server hasn't moved onto a dynamic role yet. */
+  id: number | null;
+  name: string;
+  rank: number;
+}
+
+export interface ProjectRole {
+  id: number;
+  name: string;
+  /** 1 to 99; the owner is 100. Higher outranks lower. */
+  rank: number;
+  permissions: PermissionCode[];
+  is_default: boolean;
+  member_count: number;
+  created_at: string;
+}
+
+export interface ProjectRoleInput {
+  name: string;
+  rank: number;
+  permissions: PermissionCode[];
+  is_default?: boolean;
+}
+
+export interface ProjectRoles {
+  roles: ProjectRole[];
+  permissions: Array<{ code: PermissionCode; description: string }>;
+}
+
 export interface ProjectMember {
   id: number;
   user: string;
   user_id: number;
   joined_at: string;
   membership_url: string | null;
-  role: ProjectRole;
+  is_owner: boolean;
+  /** null for the owner. */
+  role: RoleSummary | null;
+  rank: number;
 }
 
-export type ProjectRole = "owner" | "manager" | "member";
+export interface ProjectAccess {
+  is_owner: boolean;
+  rank: number;
+  role: RoleSummary | null;
+  /** Includes "project.delete" for the owner. */
+  permissions: Array<PermissionCode | "project.delete">;
+}
 
 export interface Project extends ProjectListItem {
   created_at: string;
@@ -59,8 +107,8 @@ export interface Project extends ProjectListItem {
   total_member_count: number;
   owner: { id: number; username: string };
   members: ProjectMember[];
-  /** The signed-in user's role here; null for staff viewing a project they're not in. */
-  my_role: ProjectRole | null;
+  /** The signed-in user's rank and permissions here; null for staff viewing a project they're not in. */
+  my_access: ProjectAccess | null;
 }
 
 export interface ProjectInput {

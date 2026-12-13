@@ -7,6 +7,8 @@ import type {
   ProjectInput,
   ProjectMember,
   ProjectRole,
+  ProjectRoleInput,
+  ProjectRoles,
   ProjectListItem,
   ProjectStatus,
 } from "@/lib/types";
@@ -34,12 +36,21 @@ export const projectsService = {
     (await api<Envelope<Project>>(`projects/${id}`, { method: "PATCH", body: input })).data,
   remove: (id: number) => api<void>(`projects/${id}`, { method: "DELETE" }),
 
-  /** Owner only. Managers plan tasks and invite; members work on their own tasks. */
-  setRole: (projectId: number, membershipId: number, role: Exclude<ProjectRole, "owner">) =>
-    api<ProjectMember>(`projects/${projectId}/members/${membershipId}`, { method: "PATCH", body: { role } }),
-  /** The owner removes someone, or a member removes themself to leave. */
+  /** Needs role.assign, and both the member and the role must rank below you. */
+  setRole: (projectId: number, membershipId: number, roleId: number) =>
+    api<ProjectMember>(`projects/${projectId}/members/${membershipId}`, { method: "PATCH", body: { role_id: roleId } }),
+  /** Someone with member.remove removes a lower-ranked member, or a member leaves. */
   removeMember: (projectId: number, membershipId: number) =>
     api<void>(`projects/${projectId}/members/${membershipId}`, { method: "DELETE" }),
+
+  roles: (projectId: number) => api<ProjectRoles>(`projects/${projectId}/roles`),
+  createRole: (projectId: number, input: ProjectRoleInput) =>
+    api<ProjectRole>(`projects/${projectId}/roles`, { method: "POST", body: input }),
+  updateRole: (projectId: number, roleId: number, input: Partial<ProjectRoleInput>) =>
+    api<ProjectRole>(`projects/${projectId}/roles/${roleId}`, { method: "PATCH", body: input }),
+  /** Its members move to the default role. */
+  deleteRole: (projectId: number, roleId: number) =>
+    api<{ moved_members: number }>(`projects/${projectId}/roles/${roleId}`, { method: "DELETE" }),
 
   invitations: (projectId: number) =>
     api<Paginated<Invitation>>("projects/invite", { query: { project__id: projectId, ordering: "-created_at" } }),

@@ -16,6 +16,8 @@ export const projectQueries = {
     }),
   detail: (id: number) =>
     queryOptions({ queryKey: ["projects", "detail", id], queryFn: () => projectsService.get(id), staleTime: 60_000 }),
+  roles: (id: number) =>
+    queryOptions({ queryKey: ["projects", "detail", id, "roles"], queryFn: () => projectsService.roles(id), staleTime: 60_000 }),
   invitations: (id: number) =>
     queryOptions({ queryKey: ["projects", "detail", id, "invitations"], queryFn: () => projectsService.invitations(id) }),
 };
