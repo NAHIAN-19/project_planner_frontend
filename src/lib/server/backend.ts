@@ -13,12 +13,26 @@ export interface BackendResult<T = unknown> {
   message: string | null;
 }
 
+/**
+ * The browser's user agent and address, so Django can label the signed-in device.
+ * Behind a proxy or host (Vercel, nginx) the address comes from x-forwarded-for.
+ */
+export function clientHeaders(request?: Request | null): Record<string, string> {
+  if (!request) return {};
+  const headers: Record<string, string> = {};
+  const agent = request.headers.get("user-agent");
+  if (agent) headers["User-Agent"] = agent.slice(0, 300);
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip");
+  if (ip) headers["X-Forwarded-For"] = ip;
+  return headers;
+}
+
 /** JSON call to a Django endpoint. `path` is relative to /api/v1, e.g. "users/login/". */
 export async function callBackend<T = unknown>(
   path: string,
-  init: { method?: string; body?: unknown; token?: string | null } = {},
+  init: { method?: string; body?: unknown; token?: string | null; client?: Request | null } = {},
 ): Promise<BackendResult<T>> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: "application/json", ...clientHeaders(init.client) };
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
 

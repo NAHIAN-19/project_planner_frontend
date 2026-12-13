@@ -9,6 +9,8 @@ import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { DURATION, EASE_OUT } from "@/components/app/motion";
 import { SectionCard } from "@/components/app/section-card";
 import { useAuth } from "@/components/auth-provider";
+import Link from "next/link";
+import { PresenceDot, presenceLabel } from "@/components/app/presence";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -80,15 +82,25 @@ export function MembersCard({ project, can }: MembersCardProps) {
                 transition={{ duration: DURATION.base, ease: EASE_OUT }}
                 className="group flex items-center gap-3 rounded-md py-1.5"
               >
-                <Avatar className="size-8">
-                  <AvatarFallback className="text-xs">{initials(member.user)}</AvatarFallback>
-                </Avatar>
+                <span className="relative shrink-0">
+                  <Avatar className="size-8">
+                    <AvatarFallback className="text-xs">{initials(member.user)}</AvatarFallback>
+                  </Avatar>
+                  <PresenceDot presence={member.presence} />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
-                    {member.user}
+                    <Link
+                      href={`/people/${encodeURIComponent(member.user)}`}
+                      className="underline-offset-4 transition-colors hover:underline focus-visible:underline focus-visible:outline-none"
+                    >
+                      {member.user}
+                    </Link>
                     {isMe && <span className="font-normal text-muted-foreground"> (you)</span>}
                   </p>
-                  <p className="text-xs text-muted-foreground">Joined {formatDate(member.joined_at)}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {(!isMe && presenceLabel(member.presence)) || `Joined ${formatDate(member.joined_at)}`}
+                  </p>
                 </div>
                 {canAssign ? (
                   <Select

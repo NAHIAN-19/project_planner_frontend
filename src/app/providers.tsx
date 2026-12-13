@@ -8,8 +8,9 @@ import { AuthProvider } from "@/components/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ApiError } from "@/lib/api";
+import type { SessionUser } from "@/lib/types";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children, initialUser }: { children: React.ReactNode; initialUser: SessionUser | null }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -30,7 +31,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <MotionConfig reducedMotion="user">
           <TooltipProvider delayDuration={300}>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
             <Toaster position="bottom-right" richColors={false} closeButton />
           </TooltipProvider>
         </MotionConfig>

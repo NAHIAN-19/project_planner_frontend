@@ -1,5 +1,6 @@
 import "server-only";
 import { unwrap } from "../envelope";
+import { clientHeaders } from "./backend";
 
 import type { NextRequest, NextResponse } from "next/server";
 import type { SessionUser } from "@/lib/types";
@@ -70,10 +71,11 @@ export function readUser(request: NextRequest): SessionUser | null {
   }
 }
 
-async function refreshAccessToken(refresh: string): Promise<TokenPair | null> {
+async function refreshAccessToken(refresh: string, request: NextRequest): Promise<TokenPair | null> {
   const res = await fetch(`${API_ROOT}/users/token/refresh/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // The browser's details let Django show when and where this device was last used.
+    headers: { "Content-Type": "application/json", ...clientHeaders(request) },
     body: JSON.stringify({ refresh }),
     cache: "no-store",
   });
@@ -99,7 +101,7 @@ export async function getAccessToken(request: NextRequest, forceRefresh = false)
   }
   const refresh = request.cookies.get(COOKIE.refresh)?.value;
   if (!refresh) return { token: null, refreshed: null, expired: Boolean(access) };
-  const refreshed = await refreshAccessToken(refresh);
+  const refreshed = await refreshAccessToken(refresh, request);
   if (!refreshed) return { token: null, refreshed: null, expired: true };
   return { token: refreshed.access, refreshed, expired: false };
 }

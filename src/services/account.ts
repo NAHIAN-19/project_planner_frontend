@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { Paginated, Payment, Plan, Profile, Subscription } from "@/lib/types";
+import type { Paginated, Payment, Plan, Profile, PublicProfile, Subscription, UserSessionInfo } from "@/lib/types";
 
 export interface ProfileUpdate {
   first_name?: string;
@@ -10,6 +10,9 @@ export interface ProfileUpdate {
   phone_number?: string | null;
   date_of_birth?: string | null;
   pending_email?: string;
+  job_title?: string;
+  bio?: string;
+  show_presence?: boolean;
 }
 
 interface ProfileUpdateResponse {
@@ -27,6 +30,16 @@ export const profileService = {
     form.append("profile_picture", file);
     return api<ProfileUpdateResponse>("users/profile", { method: "PATCH", body: form });
   },
+};
+
+export const peopleService = {
+  get: (username: string) => api<PublicProfile>(`users/people/${encodeURIComponent(username)}`),
+};
+
+export const sessionsService = {
+  list: () => api<UserSessionInfo[]>("users/sessions"),
+  revoke: (id: string) => api<void>(`users/sessions/${id}`, { method: "DELETE" }),
+  revokeOthers: () => api<{ revoked: number }>("users/sessions/revoke-others", { method: "POST" }),
 };
 
 export const billingService = {

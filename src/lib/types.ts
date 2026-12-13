@@ -77,6 +77,7 @@ export interface ProjectMember {
   /** null for the owner. */
   role: RoleSummary | null;
   rank: number;
+  presence: Presence | null;
 }
 
 export interface ProjectAccess {
@@ -228,6 +229,40 @@ export interface Profile {
   phone_number: string | null;
   owned_projects_count: number;
   participated_projects_count: number;
+  job_title: string;
+  bio: string;
+  /** When off, other people see neither "online now" nor "last active". */
+  show_presence: boolean;
+}
+
+/** Both fields are null when the person hides their presence. */
+export interface Presence {
+  online: boolean | null;
+  last_seen: string | null;
+}
+
+export interface PublicProfile {
+  username: string;
+  first_name: string;
+  last_name: string;
+  job_title: string;
+  bio: string;
+  avatar: string | null;
+  date_joined: string;
+  presence: Presence;
+  shared_projects: Array<{ id: number; name: string }>;
+  is_me: boolean;
+}
+
+/** One signed-in device. */
+export interface UserSessionInfo {
+  id: string;
+  user_agent: string;
+  ip_address: string | null;
+  created_at: string;
+  last_used_at: string;
+  expires_at: string;
+  current: boolean;
 }
 
 export type OtpPurpose = "REGISTRATION" | "EMAIL_CHANGE" | "PASSWORD_RESET";
