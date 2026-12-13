@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAction } from "@/hooks/use-action";
+import { projectPermissions } from "@/lib/permissions";
 import { useTaskStatus } from "@/hooks/use-task-status";
 import { dueLabel, formatDate, initials, isLate, timeAgo } from "@/lib/format";
 import { projectQueries, taskQueries } from "@/lib/queries";
@@ -66,7 +67,8 @@ export function TaskDetail({ id }: { id: number }) {
   if (taskQuery.isLoading) return <DetailSkeleton />;
   if (taskQuery.error || !task) return <ErrorState error={taskQuery.error} />;
 
-  const canManage = !!user && (project?.owner.id === user.id || task.assigned_by === user.id);
+  const can = projectPermissions(project?.my_role, project?.status);
+  const canManage = can.manageTasks;
   const isAssignee = !!user && task.assignments_.some((a) => a.user === user.id);
   const isActive = task.status === "in_progress" || task.status === "overdue";
   const done = task.status === "completed";
@@ -165,7 +167,7 @@ export function TaskDetail({ id }: { id: number }) {
             <StatusRequestsCard
               taskId={task.id}
               canRequest={isAssignee && task.need_approval && isActive}
-              canDecide={!!user && project?.owner.id === user.id}
+              canDecide={can.decideRequests}
             />
           )}
         </div>

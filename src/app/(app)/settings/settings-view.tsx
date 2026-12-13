@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CameraIcon, CheckCircle2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { TextField } from "@/components/app/form-field";
+import { TextField, PasswordField } from "@/components/app/form-field";
 import { LoadingButton } from "@/components/app/loading-button";
 import { FadeIn } from "@/components/app/motion";
 import { PageHeader } from "@/components/app/page-header";
@@ -168,11 +168,10 @@ function PasswordForm() {
         }}
       >
         <FieldGroup className="gap-4">
-          <TextField label="Current password" type="password" autoComplete="current-password" required value={form.old_password} onChange={set("old_password")} />
-          <TextField label="New password" type="password" autoComplete="new-password" required minLength={8} value={form.new_password} onChange={set("new_password")} />
-          <TextField
+          <PasswordField label="Current password" autoComplete="current-password" required value={form.old_password} onChange={set("old_password")} />
+          <PasswordField label="New password" autoComplete="new-password" required minLength={8} value={form.new_password} onChange={set("new_password")} />
+          <PasswordField
             label="Confirm new password"
-            type="password"
             autoComplete="new-password"
             required
             value={form.confirm_password}

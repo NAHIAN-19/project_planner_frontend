@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAction } from "@/hooks/use-action";
 import { formatDate } from "@/lib/format";
+import { projectPermissions, ROLE_LABEL } from "@/lib/permissions";
 import { projectQueries } from "@/lib/queries";
 import { projectsService } from "@/services/projects";
 import { InvitationsCard } from "./invitations-card";
@@ -54,6 +55,7 @@ export function ProjectDetail({ id }: { id: number }) {
 
   const project = query.data;
   const isOwner = project.owner.id === user?.id;
+  const can = projectPermissions(project.my_role, project.status);
   const readOnly = project.status === "completed";
 
   return (
@@ -70,6 +72,12 @@ export function ProjectDetail({ id }: { id: number }) {
               <dt className="sr-only">Owner</dt>
               <dd>Owned by {isOwner ? "you" : project.owner.username}</dd>
             </div>
+            {project.my_role && !isOwner && (
+              <div>
+                <dt className="sr-only">Your role</dt>
+                <dd>You&apos;re a {ROLE_LABEL[project.my_role].toLowerCase()}</dd>
+              </div>
+            )}
             <div>
               <dt className="sr-only">Due</dt>
               <dd>Due {formatDate(project.due_date)}</dd>
@@ -82,7 +90,7 @@ export function ProjectDetail({ id }: { id: number }) {
             </div>
           </dl>
         </div>
-        {isOwner && (
+        {(can.editProject || can.deleteProject) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="icon" aria-label="Project actions" className="shrink-0">
@@ -90,10 +98,14 @@ export function ProjectDetail({ id }: { id: number }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => setEditing(true)}>
-                <PencilIcon /> Edit project
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
+              {can.editProject && (
+                <>
+                  <DropdownMenuItem onSelect={() => setEditing(true)}>
+                    <PencilIcon /> Edit project
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
                 <Trash2Icon /> Delete project
               </DropdownMenuItem>
@@ -102,10 +114,14 @@ export function ProjectDetail({ id }: { id: number }) {
         )}
       </FadeIn>
 
-      {readOnly && (
+      {(readOnly || project.status === "on_hold") && (
         <Alert className="mb-6">
           <InfoIcon />
-          <AlertDescription>This project is completed, so it can no longer be changed.</AlertDescription>
+          <AlertDescription>
+            {readOnly
+              ? "This project is completed, so it can no longer be changed."
+              : "This project is on hold. Tasks can't be added or changed until it's resumed."}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -114,16 +130,11 @@ export function ProjectDetail({ id }: { id: number }) {
           <SectionCard title="Description">
             <p className="text-sm whitespace-pre-wrap text-muted-foreground">{project.description || "No description."}</p>
           </SectionCard>
-          <ProjectTasksCard project={project} isOwner={isOwner} />
+          <ProjectTasksCard project={project} canManage={can.manageTasks} />
         </div>
         <div className="min-w-0 space-y-6">
-          <MembersCard
-            project={project}
-            isOwner={isOwner && !readOnly}
-            saving={update.isPending}
-            onChangeMembers={(members) => update.mutate({ members })}
-          />
-          {isOwner && !readOnly && <InvitationsCard projectId={project.id} />}
+          <MembersCard project={project} can={can} />
+          {can.invite && <InvitationsCard projectId={project.id} />}
         </div>
       </FadeIn>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthForm, authLink } from "@/components/auth-form";
-import { TextField } from "@/components/app/form-field";
+import { PasswordField } from "@/components/app/form-field";
 import { authService } from "@/services/auth";
 
 export default function ResetPasswordPage() {
@@ -44,8 +44,8 @@ export default function ResetPasswordPage() {
         </Link>
       }
     >
-      <TextField label="New password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
-      <TextField label="Confirm password" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      <PasswordField label="New password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+      <PasswordField label="Confirm password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} />
     </AuthForm>
   );
 }

@@ -11,7 +11,7 @@ export default async function TasksPage({ searchParams }: PageProps<"/tasks">) {
   return (
     <TaskList
       initialStatus={initialStatus as TaskStatus | ""}
-      initialView={view === "board" ? "board" : "list"}
+      initialView={view === "board" || view === "calendar" ? view : "list"}
       initialMine={mine === "true"}
     />
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { KanbanSquareIcon, ListChecksIcon, ListIcon, UserIcon } from "lucide-react";
+import { CalendarDaysIcon, KanbanSquareIcon, ListChecksIcon, ListIcon, UserIcon } from "lucide-react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { EntityList, EntityRow, ListToolbar } from "@/components/app/entity-list";
 import { FilterSelect } from "@/components/app/filter-select";
@@ -19,8 +19,9 @@ import { taskQueries } from "@/lib/queries";
 import type { TaskPriority, TaskStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { TaskBoard } from "./task-board";
+import { TaskCalendar } from "./task-calendar";
 
-export type TaskView = "list" | "board";
+export type TaskView = "list" | "board" | "calendar";
 
 const STATUS_OPTIONS = toOptions(TASK_STATUSES);
 const PRIORITY_OPTIONS = toOptions(TASK_PRIORITIES);
@@ -48,17 +49,18 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
   });
   const { view, ...filters } = list.filters;
   const isBoard = view === "board";
+  const isCalendar = view === "calendar";
 
   const filtersFor = (page: number) => ({ page, search: list.debouncedSearch, ...filters });
   // The board groups by status itself, so it ignores the status filter.
-  const query = useQuery({ ...taskQueries.list(filtersFor(list.page)), enabled: !isBoard });
+  const query = useQuery({ ...taskQueries.list(filtersFor(list.page)), enabled: view === "list" });
   const filtered = !!list.debouncedSearch || !!filters.status || !!filters.priority || !!filters.mine;
 
   return (
     <>
       <PageHeader
         title="Tasks"
-        description="Tasks assigned to you and tasks in projects you own."
+        description="Tasks assigned to you and tasks in projects you manage."
         actions={
           <ToggleGroup
             type="single"
@@ -72,6 +74,9 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
             </ToggleGroupItem>
             <ToggleGroupItem value="board" aria-label="Board view" className="px-3">
               <KanbanSquareIcon /> <span className="hidden sm:inline">Board</span>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="calendar" aria-label="Calendar view" className="px-3">
+              <CalendarDaysIcon /> <span className="hidden sm:inline">Calendar</span>
             </ToggleGroupItem>
           </ToggleGroup>
         }
@@ -95,12 +100,14 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
             onChange={(v) => list.setFilter("priority", v as TaskPriority | "")}
             options={PRIORITY_OPTIONS}
           />
-          <FilterSelect
-            label="Sort"
-            value={filters.ordering}
-            onChange={(v) => list.setFilter("ordering", v)}
-            options={ORDERING}
-          />
+          {!isCalendar && (
+            <FilterSelect
+              label="Sort"
+              value={filters.ordering}
+              onChange={(v) => list.setFilter("ordering", v)}
+              options={ORDERING}
+            />
+          )}
           <Toggle
             variant="outline"
             pressed={!!filters.mine}
@@ -113,7 +120,11 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
         </div>
       </ListToolbar>
 
-      {isBoard ? (
+      {isCalendar ? (
+        <TaskCalendar
+          filters={{ search: list.debouncedSearch, status: filters.status, priority: filters.priority, mine: filters.mine }}
+        />
+      ) : isBoard ? (
         <TaskBoard
           filters={{ search: list.debouncedSearch, priority: filters.priority, mine: filters.mine, ordering: filters.ordering }}
           quickActions={!!filters.mine}
@@ -126,7 +137,7 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
         <EmptyState
           icon={<ListChecksIcon />}
           title={filtered ? "No tasks match" : "No tasks yet"}
-          description={filtered ? "Try another search or filter." : "Tasks show up here once you own a project or someone assigns you one."}
+          description={filtered ? "Try another search or filter." : "Tasks show up here once you manage a project or someone assigns you one."}
         />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>
