@@ -24,11 +24,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAction } from "@/hooks/use-action";
 import { formatDate } from "@/lib/format";
-import { projectPermissions, ROLE_LABEL } from "@/lib/permissions";
+import { projectPermissions } from "@/lib/permissions";
 import { projectQueries } from "@/lib/queries";
 import { projectsService } from "@/services/projects";
 import { InvitationsCard } from "./invitations-card";
 import { MembersCard } from "./members-card";
+import { RolesCard } from "./roles-card";
 import { ProjectTasksCard } from "./project-tasks-card";
 
 export function ProjectDetail({ id }: { id: number }) {
@@ -55,7 +56,7 @@ export function ProjectDetail({ id }: { id: number }) {
 
   const project = query.data;
   const isOwner = project.owner.id === user?.id;
-  const can = projectPermissions(project.my_role, project.status);
+  const can = projectPermissions(project.my_access, project.status);
   const readOnly = project.status === "completed";
 
   return (
@@ -72,10 +73,10 @@ export function ProjectDetail({ id }: { id: number }) {
               <dt className="sr-only">Owner</dt>
               <dd>Owned by {isOwner ? "you" : project.owner.username}</dd>
             </div>
-            {project.my_role && !isOwner && (
+            {project.my_access?.role && !isOwner && (
               <div>
                 <dt className="sr-only">Your role</dt>
-                <dd>You&apos;re a {ROLE_LABEL[project.my_role].toLowerCase()}</dd>
+                <dd>Your role: {project.my_access.role.name}</dd>
               </div>
             )}
             <div>
@@ -135,6 +136,7 @@ export function ProjectDetail({ id }: { id: number }) {
         <div className="min-w-0 space-y-6">
           <MembersCard project={project} can={can} />
           {can.invite && <InvitationsCard projectId={project.id} />}
+          <RolesCard projectId={project.id} can={can} />
         </div>
       </FadeIn>
 

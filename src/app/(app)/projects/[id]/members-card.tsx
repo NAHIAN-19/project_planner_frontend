@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOutIcon, UserMinusIcon } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { CrownIcon, LogOutIcon, UserMinusIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -15,20 +16,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAction } from "@/hooks/use-action";
 import { formatDate, initials } from "@/lib/format";
-import { ROLE_LABEL, type ProjectPermissions } from "@/lib/permissions";
-import type { Project, ProjectMember, ProjectRole } from "@/lib/types";
+import type { ProjectPermissions } from "@/lib/permissions";
+import { projectQueries } from "@/lib/queries";
+import type { Project, ProjectMember } from "@/lib/types";
 import { projectsService } from "@/services/projects";
-import { RolesPopover } from "./roles-popover";
-
-type AssignableRole = Exclude<ProjectRole, "owner">;
 
 interface MembersCardProps {
   project: Project;
   can: ProjectPermissions;
 }
 
-// Owner first, then managers, then members, each group by join date.
-const ORDER: Record<ProjectRole, number> = { owner: 0, manager: 1, member: 2 };
+const roleName = (member: ProjectMember) => (member.is_owner ? "Owner" : (member.role?.name ?? "Member"));
 
 export function MembersCard({ project, can }: MembersCardProps) {
   const router = useRouter();
@@ -37,9 +35,13 @@ export function MembersCard({ project, can }: MembersCardProps) {
   const [leaving, setLeaving] = useState(false);
   const invalidate = [["projects"], ["tasks", "list"], ["dashboard"]];
 
+  // Roles load only for people who can hand them out.
+  const roles = useQuery({ ...projectQueries.roles(project.id), enabled: can.assignRoles });
+  const assignable = (roles.data?.roles ?? []).filter((role) => role.rank < can.rank);
+
   const setRole = useAction(
-    ({ member, role }: { member: ProjectMember; role: AssignableRole }) => projectsService.setRole(project.id, member.id, role),
-    { success: (m) => `${m.user} is now a ${ROLE_LABEL[m.role].toLowerCase()}.`, invalidate: [["projects", "detail", project.id]] },
+    ({ member, roleId }: { member: ProjectMember; roleId: number }) => projectsService.setRole(project.id, member.id, roleId),
+    { success: (m) => `${m.user} is now ${roleName(m)}.`, invalidate: [["projects", "detail", project.id]] },
   );
   const remove = useAction((member: ProjectMember) => projectsService.removeMember(project.id, member.id), {
     success: (_, m) => `${m.user} was removed from the project.`,
@@ -52,21 +54,22 @@ export function MembersCard({ project, can }: MembersCardProps) {
     onSuccess: () => router.replace("/projects"),
   });
 
-  const members = [...project.members].sort(
-    (a, b) => ORDER[a.role] - ORDER[b.role] || a.joined_at.localeCompare(b.joined_at),
-  );
+  // Highest rank first, then by join date.
+  const members = [...project.members].sort((a, b) => b.rank - a.rank || a.joined_at.localeCompare(b.joined_at));
   const me = members.find((m) => m.user_id === user?.id);
 
   return (
     <SectionCard
       title="Members"
       description={`${members.length} in this project`}
-      action={<RolesPopover />}
     >
       <ul className="-my-1 space-y-1">
         <AnimatePresence initial={false}>
           {members.map((member) => {
             const isMe = member.user_id === user?.id;
+            // You can only act on people ranked below you.
+            const outranked = !member.is_owner && member.rank < can.rank;
+            const canAssign = can.assignRoles && outranked && member.role?.id != null && assignable.length > 0;
             return (
               <motion.li
                 key={member.id}
@@ -87,26 +90,30 @@ export function MembersCard({ project, can }: MembersCardProps) {
                   </p>
                   <p className="text-xs text-muted-foreground">Joined {formatDate(member.joined_at)}</p>
                 </div>
-                {member.role !== "owner" && can.changeRoles ? (
+                {canAssign ? (
                   <Select
-                    value={member.role}
+                    value={String(member.role?.id)}
                     disabled={setRole.isPending && setRole.variables?.member.id === member.id}
-                    onValueChange={(role) => setRole.mutate({ member, role: role as AssignableRole })}
+                    onValueChange={(value) => setRole.mutate({ member, roleId: Number(value) })}
                   >
-                    <SelectTrigger size="sm" aria-label={`Role for ${member.user}`} className="w-[6.5rem] text-xs">
+                    <SelectTrigger size="sm" aria-label={`Role for ${member.user}`} className="w-[7.5rem] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent align="end">
-                      <SelectItem value="manager">Manager</SelectItem>
-                      <SelectItem value="member">Member</SelectItem>
+                      {assignable.map((role) => (
+                        <SelectItem key={role.id} value={String(role.id)}>
+                          {role.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 ) : (
-                  <Badge variant={member.role === "member" ? "outline" : "secondary"} className="font-normal">
-                    {ROLE_LABEL[member.role]}
+                  <Badge variant={member.is_owner ? "secondary" : "outline"} className="max-w-[7.5rem] gap-1 font-normal">
+                    {member.is_owner && <CrownIcon className="size-3" />}
+                    <span className="truncate">{roleName(member)}</span>
                   </Badge>
                 )}
-                {member.role !== "owner" && can.removeMembers && (
+                {can.removeMembers && outranked && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button
