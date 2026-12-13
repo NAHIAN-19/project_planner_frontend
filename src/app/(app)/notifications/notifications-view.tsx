@@ -76,7 +76,7 @@ export function NotificationsView() {
   const query = useQuery({ ...optionsFor(page), placeholderData: (prev) => prev });
 
   const markRead = useAction((ids: number[]) => notificationsService.markRead(ids), {
-    success: (res, ids) => (ids.length ? "" : `Marked ${res.data.marked_count} as read.`),
+    success: (res, ids) => (ids.length ? "" : `Marked ${res.marked_count} as read.`),
     invalidate: [["notifications"], ["dashboard"]],
   });
 

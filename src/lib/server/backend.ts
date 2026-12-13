@@ -2,11 +2,15 @@ import "server-only";
 
 import { NextResponse } from "next/server";
 import { API_ROOT } from "./config";
+import { envelopeMessage, failure, unwrap } from "../envelope";
 
 export interface BackendResult<T = unknown> {
   status: number;
   ok: boolean;
+  /** The unwrapped payload when ok; the error envelope otherwise, ready to pass back to the browser. */
   data: T;
+  /** The envelope's message, e.g. "Password reset successfully." */
+  message: string | null;
 }
 
 /** JSON call to a Django endpoint. `path` is relative to /api/v1, e.g. "users/login/". */
@@ -30,15 +34,13 @@ export async function callBackend<T = unknown>(
     try {
       data = JSON.parse(text);
     } catch {
-      data = { detail: text.slice(0, 300) };
+      data = failure(res.ok ? "Unexpected response from the server." : text.slice(0, 300));
     }
   }
-  return { status: res.status, ok: res.ok, data: data as T };
+  const message = envelopeMessage(data);
+  return { status: res.status, ok: res.ok, data: (res.ok ? unwrap<T>(data) : data) as T, message };
 }
 
 export function backendUnavailable() {
-  return NextResponse.json(
-    { detail: "The server could not be reached. Is the backend running?" },
-    { status: 502 },
-  );
+  return NextResponse.json(failure("The server could not be reached. Please try again in a moment."), { status: 502 });
 }

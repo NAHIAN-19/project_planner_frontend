@@ -1,6 +1,5 @@
 import { api } from "@/lib/api";
 import type {
-  Envelope,
   Invitation,
   Paginated,
   Project,
@@ -21,19 +20,12 @@ export interface ProjectFilters {
   ordering?: string;
 }
 
-/** The list view nests its envelope inside the paginator: {count, results: {data: [...]}}. */
-type ProjectListResponse = Omit<Paginated<never>, "results"> & { results: Envelope<ProjectListItem[]> };
-
 export const projectsService = {
-  async list(filters: ProjectFilters = {}): Promise<Paginated<ProjectListItem>> {
-    const res = await api<ProjectListResponse>("projects", { query: { ...filters } });
-    return { count: res.count, next: res.next, previous: res.previous, results: res.results.data };
-  },
+  list: (filters: ProjectFilters = {}) => api<Paginated<ProjectListItem>>("projects", { query: { ...filters } }),
   get: (id: number) => api<Project>(`projects/${id}`),
-  create: async (input: ProjectInput) =>
-    (await api<Envelope<{ id: number }>>("projects", { method: "POST", body: input })).data,
-  update: async (id: number, input: Partial<ProjectInput> & { members?: number[] }) =>
-    (await api<Envelope<Project>>(`projects/${id}`, { method: "PATCH", body: input })).data,
+  create: (input: ProjectInput) => api<{ id: number }>("projects", { method: "POST", body: input }),
+  update: (id: number, input: Partial<ProjectInput> & { members?: number[] }) =>
+    api<Project>(`projects/${id}`, { method: "PATCH", body: input }),
   remove: (id: number) => api<void>(`projects/${id}`, { method: "DELETE" }),
 
   /** Needs role.assign, and both the member and the role must rank below you. */

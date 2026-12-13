@@ -16,20 +16,6 @@ export interface Paginated<T> {
   results: T[];
 }
 
-/** Envelope used by the projects and notifications views. */
-export interface Envelope<T> {
-  message: string;
-  code: number;
-  data: T;
-}
-
-/** Envelope used by the tasks views. */
-export interface StatusEnvelope<T> {
-  status: string;
-  message: string;
-  data: T;
-}
-
 // ---------- Projects ----------
 
 export type ProjectStatus = "not_started" | "in_progress" | "completed" | "on_hold" | "overdue";

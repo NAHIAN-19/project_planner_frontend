@@ -3,7 +3,6 @@ import type {
   Comment,
   Paginated,
   StatusChangeRequest,
-  StatusEnvelope,
   Task,
   TaskInput,
   TaskListItem,
@@ -31,21 +30,17 @@ export type AssigneeStatus = "in_progress" | "completed";
 
 export const tasksService = {
   list: (filters: TaskFilters = {}) => api<Paginated<TaskListItem>>("tasks", { query: { ...filters } }),
-  get: async (id: number) => (await api<StatusEnvelope<Task>>(`tasks/${id}`)).data,
-  create: async (projectId: number, input: TaskInput) =>
-    (await api<StatusEnvelope<{ id: number }>>("tasks", {
-      method: "POST",
-      body: { ...input, project: projectId },
-    })).data,
-  update: async (id: number, input: Partial<TaskInput>) =>
-    (await api<StatusEnvelope<Task>>(`tasks/${id}`, { method: "PATCH", body: input })).data,
+  get: (id: number) => api<Task>(`tasks/${id}`),
+  create: (projectId: number, input: TaskInput) =>
+    api<{ id: number }>("tasks", { method: "POST", body: { ...input, project: projectId } }),
+  update: (id: number, input: Partial<TaskInput>) => api<Task>(`tasks/${id}`, { method: "PATCH", body: input }),
   remove: (id: number) => api<void>(`tasks/${id}`, { method: "DELETE" }),
   /**
    * Assignees start a task, or finish one that does not need approval.
    * Returns the updated task so the caller can write it straight into the cache.
    */
-  setStatus: async (id: number, status: AssigneeStatus) =>
-    (await api<{ detail: string; data: Task }>(`tasks/status/change/${id}`, { method: "PATCH", body: { status } })).data,
+  setStatus: (id: number, status: AssigneeStatus) =>
+    api<Task>(`tasks/status/change/${id}`, { method: "PATCH", body: { status } }),
 };
 
 export const commentsService = {
@@ -65,7 +60,7 @@ export const statusRequestsService = {
   create: (taskId: number, reason: string) =>
     api<StatusChangeRequest>("tasks/status/change/requests", { method: "POST", body: { task: taskId, reason } }),
   decide: (id: number, action: "accept" | "reject") =>
-    api<StatusEnvelope<StatusChangeRequest>>(`tasks/status/change/requests/${id}/action`, {
+    api<StatusChangeRequest>(`tasks/status/change/requests/${id}/action`, {
       method: "POST",
       body: { action },
     }),

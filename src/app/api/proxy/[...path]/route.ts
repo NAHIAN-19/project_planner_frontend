@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { API_ROOT } from "@/lib/server/config";
 import { backendUnavailable } from "@/lib/server/backend";
 import { clearSession, getAccessToken, setSession } from "@/lib/server/session";
+import { failure } from "@/lib/envelope";
 
 /**
  * Forwards /api/proxy/<path> to Django's /api/v1/<path>/ with the user's
@@ -22,7 +23,7 @@ const NO_BODY_STATUSES = new Set([204, 205, 304]);
 async function forward(request: NextRequest, path: string[]) {
   const joined = path.map(encodeURIComponent).join("/");
   if (path.some((segment) => segment === "." || segment === "..") || TOKEN_ENDPOINTS.has(joined)) {
-    return NextResponse.json({ detail: "Not found." }, { status: 404 });
+    return NextResponse.json(failure("Not found."), { status: 404 });
   }
 
   const url = `${API_ROOT}/${joined}/${request.nextUrl.search}`;
