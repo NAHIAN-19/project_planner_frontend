@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     const { token } = await getAccessToken(request);
     if (token && refresh) {
       // Blacklist the refresh token; sign out locally even if this fails.
-      await callBackend("users/logout/", { body: { refresh }, token });
+      await callBackend("users/logout/", { client: request, body: { refresh }, token });
     }
   } catch {
     // Backend unreachable: still clear the local session.

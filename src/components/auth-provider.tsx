@@ -16,29 +16,57 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
+/** Tabs of this app tell each other about sign-in and sign-out. */
+const CHANNEL = "pp-auth";
+type AuthMessage = { type: "signed-in" } | { type: "signed-out" };
+
+function broadcast(message: AuthMessage) {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel(CHANNEL);
+  channel.postMessage(message);
+  channel.close();
+}
+
+/**
+ * The server reads the session cookie and passes the user in, so the app knows
+ * who is signed in on first paint without asking the server again. Expired
+ * tokens are refreshed by the proxy on the first real request; a 401 there
+ * signs the user out here.
+ */
+export function AuthProvider({ children, initialUser }: { children: React.ReactNode; initialUser: SessionUser | null }) {
+  const [user, setUserState] = useState<SessionUser | null>(initialUser);
+  const loading = false;
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
 
-  useEffect(() => {
-    let active = true;
-    authService
-      .session()
-      .then((res) => active && setUser(res.user))
-      .catch(() => active && setUser(null))
-      .finally(() => active && setLoading(false));
-    return () => {
-      active = false;
-    };
+  const setUser = useCallback((next: SessionUser | null) => {
+    setUserState(next);
+    if (next) broadcast({ type: "signed-in" });
   }, []);
 
   const signOutLocally = useCallback(() => {
-    setUser(null);
+    setUserState(null);
     queryClient.clear();
   }, [queryClient]);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel(CHANNEL);
+    channel.onmessage = (event: MessageEvent<AuthMessage>) => {
+      if (event.data.type === "signed-out") {
+        signOutLocally();
+        router.replace("/login");
+      } else {
+        // Another tab signed in: pick up the new session cookie.
+        authService
+          .session()
+          .then((res) => setUserState(res.user))
+          .catch(() => undefined);
+      }
+    };
+    return () => channel.close();
+  }, [router, signOutLocally]);
 
   // Any proxied call that comes back 401 means the session is gone.
   useEffect(() => {
@@ -55,11 +83,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await authService.logout();
     } finally {
       signOutLocally();
+      broadcast({ type: "signed-out" });
       router.replace("/login");
     }
   }, [router, signOutLocally]);
 
-  const value = useMemo(() => ({ user, loading, setUser, logout }), [user, loading, logout]);
+  const value = useMemo(() => ({ user, loading, setUser, logout }), [user, loading, setUser, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

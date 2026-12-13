@@ -5,7 +5,7 @@ import type { OtpPurpose, SessionUser } from "@/lib/types";
 import { success } from "@/lib/envelope";
 
 type VerifyResponse =
-  | (SessionUser & { access: string; refresh: string }) // REGISTRATION
+  | (SessionUser & { access: string; refresh: string; session_id: string }) // REGISTRATION
   | { message: string; reset_token: string } // PASSWORD_RESET
   | null; // EMAIL_CHANGE
 
@@ -17,12 +17,12 @@ export async function POST(request: NextRequest) {
   const body = (await request.json()) as { email: string; otp: string; purpose: OtpPurpose };
   try {
     const { token } = await getAccessToken(request);
-    const result = await callBackend<VerifyResponse>("users/otp/verify/", { body, token });
+    const result = await callBackend<VerifyResponse>("users/otp/verify/", { client: request, body, token });
     if (!result.ok) return NextResponse.json(result.data, { status: result.status });
 
     const data = result.data;
     if (data && "access" in data) {
-      const { access, refresh, ...user } = data;
+      const { access, refresh, session_id: _sessionId, ...user } = data;
       const response = NextResponse.json(success({ user }));
       setSession(response, { access, refresh }, user);
       return response;

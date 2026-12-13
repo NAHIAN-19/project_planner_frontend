@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { peopleService, sessionsService } from "@/services/account";
 import { dashboardService } from "@/services/dashboard";
 import { projectsService, type ProjectFilters } from "@/services/projects";
 import { tasksService, type TaskFilters } from "@/services/tasks";
@@ -35,4 +36,17 @@ export const taskQueries = {
 
 export const dashboardQueries = {
   summary: () => queryOptions({ queryKey: ["dashboard"], queryFn: dashboardService.get, staleTime: 30_000 }),
+};
+
+export const peopleQueries = {
+  profile: (username: string) =>
+    queryOptions({
+      queryKey: ["people", username.toLowerCase()],
+      queryFn: () => peopleService.get(username),
+      staleTime: 60_000,
+    }),
+};
+
+export const sessionQueries = {
+  list: () => queryOptions({ queryKey: ["sessions"], queryFn: sessionsService.list }),
 };

@@ -2,9 +2,10 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CameraIcon, CheckCircle2Icon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { TextField, PasswordField } from "@/components/app/form-field";
+import { PasswordField, TextAreaField, TextField } from "@/components/app/form-field";
 import { LoadingButton } from "@/components/app/loading-button";
 import { FadeIn } from "@/components/app/motion";
 import { PageHeader } from "@/components/app/page-header";
@@ -12,6 +13,8 @@ import { SectionCard } from "@/components/app/section-card";
 import { DetailSkeleton, ErrorState } from "@/components/app/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { FieldGroup } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,8 +23,10 @@ import { humanize, initials } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { profileService, type ProfileUpdate } from "@/services/account";
 import { authService } from "@/services/auth";
+import { DevicesCard } from "./devices-card";
 
 const PROFILE_KEY = ["profile"];
+const BIO_LIMIT = 280;
 const OPTIONAL: Array<keyof ProfileUpdate> = ["phone_number", "address", "city", "country", "date_of_birth"];
 
 function useSetProfile() {
@@ -40,16 +45,26 @@ function ProfileForm({ profile }: { profile: Profile }) {
     city: profile.city ?? "",
     country: profile.country ?? "",
     date_of_birth: profile.date_of_birth ?? "",
+    job_title: profile.job_title ?? "",
+    bio: profile.bio ?? "",
   });
   // The PATCH answers with the saved profile, so the cache is updated without a refetch.
   const save = useAction(profileService.update, { success: "Profile saved.", onSuccess: setProfile });
   const upload = useAction(profileService.uploadPicture, { success: "Photo updated.", onSuccess: setProfile });
 
-  const set = (key: keyof ProfileUpdate) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const set = (key: keyof ProfileUpdate) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((current) => ({ ...current, [key]: e.target.value }));
 
   return (
-    <SectionCard title="Profile" description="How you appear to people in your projects.">
+    <SectionCard
+      title="Profile"
+      description="How you appear to people in your projects."
+      action={
+        <Button asChild variant="ghost" size="sm">
+          <Link href={`/people/${encodeURIComponent(profile.user.username)}`}>View public profile</Link>
+        </Button>
+      }
+    >
       <div className="mb-6 flex items-center gap-4">
         <button
           type="button"
@@ -96,6 +111,25 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <FieldGroup className="grid gap-5 sm:grid-cols-2">
           <TextField label="First name" autoComplete="given-name" value={form.first_name ?? ""} onChange={set("first_name")} />
           <TextField label="Last name" autoComplete="family-name" value={form.last_name ?? ""} onChange={set("last_name")} />
+          <TextField
+            label="Job title"
+            className="sm:col-span-2"
+            maxLength={80}
+            placeholder="Product designer"
+            value={form.job_title ?? ""}
+            onChange={set("job_title")}
+          />
+          <TextAreaField
+            label="Bio"
+            className="sm:col-span-2"
+            rows={3}
+            maxLength={BIO_LIMIT}
+            placeholder="A line or two about what you work on."
+            description={`${(form.bio ?? "").length} of ${BIO_LIMIT} characters. Shown on your public profile.`}
+            value={form.bio ?? ""}
+            onChange={set("bio")}
+          />
+          <p className="text-xs font-medium text-muted-foreground sm:col-span-2">Private: only you see these</p>
           <TextField label="Phone" type="tel" autoComplete="tel" value={form.phone_number ?? ""} onChange={set("phone_number")} />
           <TextField label="Date of birth" type="date" value={form.date_of_birth ?? ""} onChange={set("date_of_birth")} />
           <TextField label="Address" autoComplete="street-address" className="sm:col-span-2" value={form.address ?? ""} onChange={set("address")} />
@@ -108,6 +142,30 @@ function ProfileForm({ profile }: { profile: Profile }) {
           </div>
         </FieldGroup>
       </form>
+    </SectionCard>
+  );
+}
+
+function PrivacyCard({ profile }: { profile: Profile }) {
+  const queryClient = useQueryClient();
+  // The switch moves at once; it goes back if the save fails.
+  const save = useAction((show: boolean) => profileService.update({ show_presence: show }), {
+    onSuccess: (res) => queryClient.setQueryData(PROFILE_KEY, res.profile),
+  });
+  const checked = save.isPending ? !!save.variables : profile.show_presence;
+
+  return (
+    <SectionCard title="Privacy">
+      <label className="flex cursor-pointer items-start justify-between gap-4">
+        <span>
+          <span className="block text-sm font-medium">Show when I&apos;m active</span>
+          <span className="block text-sm text-muted-foreground">
+            People in your projects see &ldquo;Online now&rdquo; or when you were last active. When this is off, they
+            see neither.
+          </span>
+        </span>
+        <Switch checked={checked} onCheckedChange={(value) => save.mutate(value)} aria-label="Show when I'm active" />
+      </label>
     </SectionCard>
   );
 }
@@ -211,11 +269,18 @@ export function SettingsView({ emailChanged }: { emailChanged: boolean }) {
       <Tabs defaultValue="profile" className="gap-6">
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="security">Email and password</TabsTrigger>
+          <TabsTrigger value="security">Security</TabsTrigger>
+          <TabsTrigger value="devices">Devices</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
-          <FadeIn className="max-w-2xl">
+          <FadeIn className="grid max-w-2xl gap-6">
             <ProfileForm profile={profile} />
+            <PrivacyCard profile={profile} />
+          </FadeIn>
+        </TabsContent>
+        <TabsContent value="devices">
+          <FadeIn className="max-w-2xl">
+            <DevicesCard />
           </FadeIn>
         </TabsContent>
         <TabsContent value="security">

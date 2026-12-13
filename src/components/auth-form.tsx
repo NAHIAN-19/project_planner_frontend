@@ -46,8 +46,8 @@ export function AuthForm({ title, description, error, notice, submitLabel, loadi
       }}
     >
       <FieldGroup className="gap-5">
-        <div className="space-y-1 text-center">
-          <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+        <div className="space-y-1 text-center lg:text-left">
+          <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
           {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
         <AnimatePresence initial={false} mode="popLayout">

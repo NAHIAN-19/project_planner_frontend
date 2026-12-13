@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
+import type { SessionUser } from "@/lib/types";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -18,11 +20,25 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/** The signed-in user from the session cookie, read on the server so the client needn't ask. */
+async function sessionUser(): Promise<SessionUser | null> {
+  const store = await cookies();
+  if (!store.has("pp_refresh")) return null;
+  const raw = store.get("pp_user")?.value;
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as SessionUser;
+  } catch {
+    return null;
+  }
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const initialUser = await sessionUser();
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="min-h-svh font-sans">
-        <Providers>{children}</Providers>
+        <Providers initialUser={initialUser}>{children}</Providers>
       </body>
     </html>
   );
