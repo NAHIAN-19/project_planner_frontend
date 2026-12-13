@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CameraIcon, CheckCircle2Icon } from "lucide-react";
+import { CheckCircle2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { PasswordField, TextAreaField, TextField } from "@/components/app/form-field";
 import { LoadingButton } from "@/components/app/loading-button";
 import { FadeIn } from "@/components/app/motion";
@@ -12,18 +12,17 @@ import { PageHeader } from "@/components/app/page-header";
 import { SectionCard } from "@/components/app/section-card";
 import { DetailSkeleton, ErrorState } from "@/components/app/states";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { FieldGroup } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAction } from "@/hooks/use-action";
-import { humanize, initials } from "@/lib/format";
+import { humanize } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { profileService, type ProfileUpdate } from "@/services/account";
 import { authService } from "@/services/auth";
 import { AppearanceCard } from "./appearance-card";
+import { AvatarUploader } from "./avatar-uploader";
 import { DevicesCard } from "./devices-card";
 
 const PROFILE_KEY = ["profile"];
@@ -37,7 +36,6 @@ function useSetProfile() {
 
 function ProfileForm({ profile }: { profile: Profile }) {
   const setProfile = useSetProfile();
-  const fileRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<ProfileUpdate>({
     first_name: profile.first_name ?? "",
     last_name: profile.last_name ?? "",
@@ -51,7 +49,6 @@ function ProfileForm({ profile }: { profile: Profile }) {
   });
   // The PATCH answers with the saved profile, so the cache is updated without a refetch.
   const save = useAction(profileService.update, { success: "Profile saved.", onSuccess: setProfile });
-  const upload = useAction(profileService.uploadPicture, { success: "Photo updated.", onSuccess: setProfile });
 
   const set = (key: keyof ProfileUpdate) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((current) => ({ ...current, [key]: e.target.value }));
@@ -66,39 +63,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         </Button>
       }
     >
-      <div className="mb-6 flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={upload.isPending}
-          aria-label="Change photo"
-          className="group relative rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70"
-        >
-          <Avatar className="size-16">
-            {profile.profile_picture && <AvatarImage src={profile.profile_picture} alt="" className="object-cover" />}
-            <AvatarFallback className="text-lg">{initials(profile.user.username)}</AvatarFallback>
-          </Avatar>
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 group-disabled:opacity-100">
-            {upload.isPending ? <Spinner /> : <CameraIcon className="size-5" />}
-          </span>
-        </button>
-        <div className="min-w-0">
-          <p className="truncate font-medium">{profile.user.username}</p>
-          <p className="text-sm text-muted-foreground">Click the photo to change it.</p>
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          className="sr-only"
-          tabIndex={-1}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) upload.mutate(file);
-            e.target.value = "";
-          }}
-        />
-      </div>
+      <AvatarUploader profile={profile} />
       <form
         onSubmit={(event) => {
           event.preventDefault();

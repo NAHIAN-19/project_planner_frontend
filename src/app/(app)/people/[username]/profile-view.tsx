@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { formatDate, initials } from "@/lib/format";
+import { mediaUrl } from "@/lib/image";
 import { peopleQueries, projectQueries } from "@/lib/queries";
 
 function ProfileSkeleton() {
@@ -59,7 +60,7 @@ export function ProfileView({ username }: { username: string }) {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <span className="relative w-fit">
           <Avatar className="size-20">
-            {person.avatar && <AvatarImage src={person.avatar} alt="" className="object-cover" />}
+            {person.avatar && <AvatarImage src={mediaUrl(person.avatar)} alt="" className="object-cover" loading="eager" />}
             <AvatarFallback className="text-xl">{initials(fullName || person.username)}</AvatarFallback>
           </Avatar>
           <PresenceDot presence={person.presence} className="right-1 bottom-1 size-3.5 ring-[3px] ring-background" />
