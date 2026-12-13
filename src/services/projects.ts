@@ -13,6 +13,7 @@ import type {
 
 export interface ProjectFilters {
   page?: number;
+  page_size?: number;
   search?: string;
   status?: ProjectStatus | "";
   ordering?: string;

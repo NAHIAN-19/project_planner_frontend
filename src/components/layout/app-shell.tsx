@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useLiveNotifications } from "@/hooks/use-live-notifications";
 import type { LiveNotification } from "@/lib/types";
 import { AppSidebar } from "./app-sidebar";
+import { CommandMenu } from "./command-menu";
 import { NotificationsPopover } from "./notifications-popover";
 
 export function AppShell({ children, defaultOpen }: { children: React.ReactNode; defaultOpen: boolean }) {
@@ -31,7 +32,8 @@ export function AppShell({ children, defaultOpen }: { children: React.ReactNode;
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/80 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-4">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1.5">
+            <CommandMenu />
             <NotificationsPopover />
           </div>
         </header>
