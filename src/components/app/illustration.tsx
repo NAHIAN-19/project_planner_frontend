@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useId } from "react";
 import { DURATION, EASE_OUT } from "./motion";
 
@@ -52,7 +52,7 @@ const GLYPHS: Record<IllustrationKind, React.ReactNode> = {
 export function Illustration({ kind, className }: { kind: IllustrationKind; className?: string }) {
   const id = useId().replace(/:/g, "");
   return (
-    <motion.svg
+    <m.svg
       viewBox="0 0 160 112"
       role="presentation"
       aria-hidden
@@ -94,6 +94,6 @@ export function Illustration({ kind, className }: { kind: IllustrationKind; clas
           {GLYPHS[kind]}
         </g>
       </g>
-    </motion.svg>
+    </m.svg>
   );
 }

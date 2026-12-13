@@ -1,11 +1,13 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { MOTION_STORAGE_KEY as STORAGE_KEY } from "@/lib/motion-boot";
 
 export type MotionChoice = "system" | "full" | "reduced";
 export type MotionReason = "choice" | "os" | "device" | "data-saver" | "frame-rate" | null;
+
+const loadMotionFeatures = () => import("@/lib/motion-features").then((mod) => mod.default);
 
 const FPS_KEY = "pp-motion-fps";
 /** Below this many frames a second, animations make the app feel slower, not smoother. */
@@ -136,7 +138,9 @@ export function MotionPreferenceProvider({ children }: { children: React.ReactNo
 
   return (
     <MotionContext.Provider value={value}>
-      <MotionConfig reducedMotion={reduced ? "always" : "never"}>{children}</MotionConfig>
+      <LazyMotion features={loadMotionFeatures}>
+        <MotionConfig reducedMotion={reduced ? "always" : "never"}>{children}</MotionConfig>
+      </LazyMotion>
     </MotionContext.Provider>
   );
 }

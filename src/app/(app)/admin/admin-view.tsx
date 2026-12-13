@@ -1,17 +1,21 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 import { PageHeader } from "@/components/app/page-header";
-import { EmptyState } from "@/components/app/states";
+import { EmptyState, ListSkeleton } from "@/components/app/states";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminOverview } from "./admin-overview";
-import { AdminPayments } from "./admin-payments";
-import { AdminProjects } from "./admin-projects";
-import { AdminSupport } from "./admin-support";
-import { AdminUsers } from "./admin-users";
+
+// Only the overview loads with the page; each other tab's code loads when it is first opened.
+const tabLoading = () => <ListSkeleton />;
+const AdminUsers = dynamic(() => import("./admin-users").then((m) => m.AdminUsers), { loading: tabLoading });
+const AdminProjects = dynamic(() => import("./admin-projects").then((m) => m.AdminProjects), { loading: tabLoading });
+const AdminPayments = dynamic(() => import("./admin-payments").then((m) => m.AdminPayments), { loading: tabLoading });
+const AdminSupport = dynamic(() => import("./admin-support").then((m) => m.AdminSupport), { loading: tabLoading });
 
 export function AdminView({ initialTab = "overview" }: { initialTab?: string }) {
   const { user } = useAuth();

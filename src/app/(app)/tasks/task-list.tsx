@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDaysIcon, KanbanSquareIcon, ListIcon, UserIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { DataPagination } from "@/components/app/data-pagination";
 import { EntityList, EntityRow, ListToolbar } from "@/components/app/entity-list";
@@ -20,8 +21,10 @@ import { dueLabel, isLate } from "@/lib/format";
 import { taskQueries } from "@/lib/queries";
 import type { TaskPriority, TaskStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { TaskBoard } from "./task-board";
-import { TaskCalendar } from "./task-calendar";
+
+// The board and calendar are only needed in their own views, so they load on demand.
+const TaskBoard = dynamic(() => import("./task-board").then((m) => m.TaskBoard), { loading: () => <ListSkeleton rows={6} /> });
+const TaskCalendar = dynamic(() => import("./task-calendar").then((m) => m.TaskCalendar), { loading: () => <ListSkeleton rows={6} /> });
 
 export type TaskView = "list" | "board" | "calendar";
 
@@ -81,10 +84,10 @@ export function TaskList({ initialStatus, initialView, initialMine }: TaskListPr
             <ToggleGroupItem value="list" aria-label="List view" className="px-3">
               <ListIcon /> <span className="hidden sm:inline">List</span>
             </ToggleGroupItem>
-            <ToggleGroupItem value="board" aria-label="Board view" className="px-3">
+            <ToggleGroupItem value="board" aria-label="Board view" className="px-3" onPointerEnter={() => import("./task-board")}>
               <KanbanSquareIcon /> <span className="hidden sm:inline">Board</span>
             </ToggleGroupItem>
-            <ToggleGroupItem value="calendar" aria-label="Calendar view" className="px-3">
+            <ToggleGroupItem value="calendar" aria-label="Calendar view" className="px-3" onPointerEnter={() => import("./task-calendar")}>
               <CalendarDaysIcon /> <span className="hidden sm:inline">Calendar</span>
             </ToggleGroupItem>
           </ToggleGroup>
