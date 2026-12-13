@@ -41,6 +41,8 @@ export function useLiveNotifications(enabled: boolean, onMessage: (notification:
             if (data && "title" in data) {
               handler.current(data as LiveNotification);
               queryClient.invalidateQueries({ queryKey: ["notifications"] });
+              // A notification usually means a task or project changed; only an open dashboard refetches.
+              queryClient.invalidateQueries({ queryKey: ["dashboard"] });
             }
           } catch {
             // Ignore malformed frames.

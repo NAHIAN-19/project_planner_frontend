@@ -7,16 +7,24 @@ import type {
   Task,
   TaskInput,
   TaskListItem,
+  TaskPriority,
   TaskStatus,
 } from "@/lib/types";
 
 export interface TaskFilters {
   page?: number;
+  page_size?: number;
   project?: number;
   status?: TaskStatus | "";
+  priority?: TaskPriority | "";
+  /** "true" lists only tasks assigned to the signed-in user. */
+  mine?: "true" | "";
   search?: string;
   ordering?: string;
 }
+
+/** Statuses an assignee may set themselves. */
+export type AssigneeStatus = "in_progress" | "completed";
 
 export const tasksService = {
   list: (filters: TaskFilters = {}) => api<Paginated<TaskListItem>>("tasks", { query: { ...filters } }),
@@ -29,8 +37,12 @@ export const tasksService = {
   update: async (id: number, input: Partial<TaskInput>) =>
     (await api<StatusEnvelope<Task>>(`tasks/${id}`, { method: "PATCH", body: input })).data,
   remove: (id: number) => api<void>(`tasks/${id}`, { method: "DELETE" }),
-  /** Assignees mark a task complete directly when it does not need approval. */
-  complete: (id: number) => api<{ detail: string }>(`tasks/status/change/${id}`, { method: "PATCH", body: { status: "completed" } }),
+  /**
+   * Assignees start a task, or finish one that does not need approval.
+   * Returns the updated task so the caller can write it straight into the cache.
+   */
+  setStatus: async (id: number, status: AssigneeStatus) =>
+    (await api<{ detail: string; data: Task }>(`tasks/status/change/${id}`, { method: "PATCH", body: { status } })).data,
 };
 
 export const commentsService = {

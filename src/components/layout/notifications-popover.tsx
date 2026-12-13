@@ -17,7 +17,7 @@ export function NotificationsPopover() {
   const [open, setOpen] = useState(false);
   const unread = useUnreadNotifications();
   const count = unread.data?.count ?? 0;
-  const markAll = useAction(() => notificationsService.markRead(), { invalidate: [["notifications"]] });
+  const markAll = useAction(() => notificationsService.markRead(), { invalidate: [["notifications"], ["dashboard"]] });
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

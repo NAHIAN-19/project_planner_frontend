@@ -82,12 +82,18 @@ export interface Invitation {
 // ---------- Tasks ----------
 
 export type TaskStatus = "not_started" | "in_progress" | "completed" | "overdue";
+export type TaskPriority = "low" | "medium" | "high" | "urgent";
 
 export interface TaskListItem {
   id: number;
   name: string;
   due_date: string | null;
   status: TaskStatus;
+  priority: TaskPriority;
+  project: number;
+  project_name: string;
+  need_approval: boolean;
+  total_assignees: number;
 }
 
 export interface TaskAssignment {
@@ -100,11 +106,8 @@ export interface TaskAssignment {
 
 export interface Task extends TaskListItem {
   description: string;
-  project: number;
   created_at: string;
   updated_at: string;
-  total_assignees: number;
-  need_approval: boolean;
   assigned_by: number;
   approved_by: number | null;
   assignments_: TaskAssignment[];
@@ -114,6 +117,7 @@ export interface TaskInput {
   name: string;
   description: string;
   status: TaskStatus;
+  priority: TaskPriority;
   due_date: string | null;
   need_approval: boolean;
   assignees: number[];
@@ -238,4 +242,30 @@ export interface AdminProject extends ProjectListItem {
 export interface CountByKey {
   count: number;
   [key: string]: string | number | null;
+}
+
+// ---------- Dashboard ----------
+
+export interface DashboardUpcomingTask {
+  id: number;
+  name: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  due_date: string | null;
+  project: number;
+  project_name: string;
+}
+
+export interface DashboardStats {
+  projects: { total: number; by_status: Partial<Record<ProjectStatus, number>> };
+  tasks: {
+    total: number;
+    by_status: Partial<Record<TaskStatus, number>>;
+    overdue: number;
+    due_this_week: number;
+    urgent: number;
+  };
+  reviews_pending: number;
+  unread_notifications: number;
+  upcoming: DashboardUpcomingTask[];
 }

@@ -9,6 +9,7 @@ import { FormDialog } from "@/components/app/form-dialog";
 import { StaggerItem, StaggerList } from "@/components/app/motion";
 import { SectionCard } from "@/components/app/section-card";
 import { ErrorState } from "@/components/app/states";
+import { PriorityIcon } from "@/components/app/priority";
 import { StatusBadge } from "@/components/app/status-badge";
 import { TaskForm } from "@/components/tasks/task-form";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export function ProjectTasksCard({ project, isOwner }: { project: Project; isOwn
 
   const create = useAction((input: TaskInput) => tasksService.create(project.id, input), {
     success: "Task created.",
-    invalidate: [["tasks", "list"], ["projects", "detail", project.id]],
+    invalidate: [["tasks", "list"], ["projects", "detail", project.id], ["dashboard"]],
     onSuccess: () => setCreating(false),
   });
 
@@ -76,6 +77,7 @@ export function ProjectTasksCard({ project, isOwner }: { project: Project; isOwn
                       {task.name}
                     </span>
                     <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+                      <PriorityIcon value={task.priority} />
                       <span className={cn("tabular-nums", isLate(task.due_date, done) && "text-destructive")}>
                         {dueLabel(task.due_date, done)}
                       </span>

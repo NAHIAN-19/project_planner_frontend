@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { CheckIcon, MoreHorizontalIcon, PencilIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckIcon, MoreHorizontalIcon, PencilIcon, PlayIcon, ShieldCheckIcon, Trash2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BackLink } from "@/components/app/back-link";
@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { FormDialog } from "@/components/app/form-dialog";
 import { LoadingButton } from "@/components/app/loading-button";
 import { FadeIn } from "@/components/app/motion";
+import { PriorityLabel } from "@/components/app/priority";
 import { SectionCard } from "@/components/app/section-card";
 import { DetailSkeleton, ErrorState } from "@/components/app/states";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -24,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAction } from "@/hooks/use-action";
+import { useTaskStatus } from "@/hooks/use-task-status";
 import { dueLabel, formatDate, initials, isLate, timeAgo } from "@/lib/format";
 import { projectQueries, taskQueries } from "@/lib/queries";
 import type { TaskInput } from "@/lib/types";
@@ -35,6 +37,7 @@ import { StatusRequestsCard } from "./status-requests-card";
 export function TaskDetail({ id }: { id: number }) {
   const router = useRouter();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -46,18 +49,19 @@ export function TaskDetail({ id }: { id: number }) {
 
   const update = useAction((input: TaskInput) => tasksService.update(id, input), {
     success: "Task updated.",
-    invalidate: [["tasks"]],
-    onSuccess: () => setEditing(false),
+    invalidate: [["tasks", "list"], ["dashboard"]],
+    onSuccess: (updated) => {
+      // The PATCH response is the full task, so no refetch is needed here.
+      queryClient.setQueryData(taskQueries.detail(id).queryKey, updated);
+      setEditing(false);
+    },
   });
   const remove = useAction(() => tasksService.remove(id), {
     success: "Task deleted.",
-    invalidate: [["tasks", "list"], ["projects", "detail", task?.project]],
+    invalidate: [["tasks", "list"], ["projects", "detail", task?.project], ["dashboard"]],
     onSuccess: () => router.replace(project ? `/projects/${project.id}` : "/tasks"),
   });
-  const complete = useAction(() => tasksService.complete(id), {
-    success: "Task marked completed.",
-    invalidate: [["tasks"]],
-  });
+  const setStatus = useTaskStatus();
 
   if (taskQuery.isLoading) return <DetailSkeleton />;
   if (taskQuery.error || !task) return <ErrorState error={taskQuery.error} />;
@@ -66,6 +70,8 @@ export function TaskDetail({ id }: { id: number }) {
   const isAssignee = !!user && task.assignments_.some((a) => a.user === user.id);
   const isActive = task.status === "in_progress" || task.status === "overdue";
   const done = task.status === "completed";
+  const canStart = isAssignee && task.status === "not_started";
+  const canComplete = isAssignee && !task.need_approval && !done;
 
   return (
     <>
@@ -76,7 +82,8 @@ export function TaskDetail({ id }: { id: number }) {
             <h1 className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{task.name}</h1>
             <StatusBadge value={task.status} />
           </div>
-          <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <PriorityLabel value={task.priority} className="text-sm" />
             <span className={cn(isLate(task.due_date, done) && "text-destructive")} title={formatDate(task.due_date)}>
               {dueLabel(task.due_date, done)}
             </span>
@@ -89,8 +96,24 @@ export function TaskDetail({ id }: { id: number }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {isAssignee && !task.need_approval && !done && (
-            <LoadingButton loading={complete.isPending} onClick={() => complete.mutate()} className="flex-1 sm:flex-none">
+          {canStart && (
+            <LoadingButton
+              variant={canComplete ? "outline" : "default"}
+              loading={setStatus.isPending && setStatus.variables?.status === "in_progress"}
+              disabled={setStatus.isPending}
+              onClick={() => setStatus.mutate({ id, status: "in_progress" })}
+              className="flex-1 sm:flex-none"
+            >
+              <PlayIcon /> Start task
+            </LoadingButton>
+          )}
+          {canComplete && (
+            <LoadingButton
+              loading={setStatus.isPending && setStatus.variables?.status === "completed"}
+              disabled={setStatus.isPending}
+              onClick={() => setStatus.mutate({ id, status: "completed" })}
+              className="flex-1 sm:flex-none"
+            >
               <CheckIcon /> Mark completed
             </LoadingButton>
           )}
