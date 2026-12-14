@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { DURATION, EASE_OUT, FadeIn, StaggerItem, StaggerList } from "@/components/app/motion";
 import { SectionCard } from "@/components/app/section-card";
 import { ErrorState } from "@/components/app/states";
@@ -26,7 +26,7 @@ function Breakdown({ rows, labelKey }: { rows: CountByKey[]; labelKey: string })
               <span className="font-medium tabular-nums text-foreground">{row.count}</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-              <motion.div
+              <m.div
                 className="h-full origin-left rounded-full bg-primary"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: row.count / total }}

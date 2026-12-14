@@ -14,7 +14,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DURATION, EASE_OUT } from "@/components/app/motion";
@@ -130,7 +130,7 @@ export function TaskCalendar({ filters }: { filters: CalendarFilters }) {
 
         <div className="relative overflow-hidden">
           <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-            <motion.div
+            <m.div
               key={month.toISOString()}
               custom={direction}
               initial={{ opacity: 0, x: direction * 24 }}
@@ -200,7 +200,7 @@ export function TaskCalendar({ filters }: { filters: CalendarFilters }) {
                   </button>
                 );
               })}
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
         {truncated && (
@@ -218,7 +218,7 @@ export function TaskCalendar({ filters }: { filters: CalendarFilters }) {
           </p>
         </header>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.ul
+          <m.ul
             key={selected.toDateString()}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -253,7 +253,7 @@ export function TaskCalendar({ filters }: { filters: CalendarFilters }) {
                 </li>
               ))
             )}
-          </motion.ul>
+          </m.ul>
         </AnimatePresence>
       </aside>
     </div>

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CrownIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { FormDialog } from "@/components/app/form-dialog";
@@ -88,7 +88,7 @@ export function RolesCard({ projectId, can }: RolesCardProps) {
             {roles.map((role) => {
               const editable = can.manageRoles && role.rank < can.rank;
               return (
-                <motion.li
+                <m.li
                   key={role.id}
                   layout
                   initial={{ opacity: 0, height: 0 }}
@@ -152,7 +152,7 @@ export function RolesCard({ projectId, can }: RolesCardProps) {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
-                </motion.li>
+                </m.li>
               );
             })}
           </AnimatePresence>

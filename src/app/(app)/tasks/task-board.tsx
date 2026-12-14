@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, PlayIcon, ShieldCheckIcon } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
+import { LayoutGroup, m } from "motion/react";
 import Link from "next/link";
 import { DURATION, EASE_OUT } from "@/components/app/motion";
 import { PriorityIcon } from "@/components/app/priority";
@@ -114,7 +114,7 @@ function BoardCard({ task, quickActions, pendingStatus, disabled, onStatus }: Bo
 
   return (
     // layout + layoutId slide a card to its new column after a status change.
-    <motion.article
+    <m.article
       layout
       layoutId={`task-${task.id}`}
       initial={{ opacity: 0, y: 4 }}
@@ -169,6 +169,6 @@ function BoardCard({ task, quickActions, pendingStatus, disabled, onStatus }: Bo
           </div>
         )}
       </div>
-    </motion.article>
+    </m.article>
   );
 }

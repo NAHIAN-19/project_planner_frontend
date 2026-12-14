@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircleIcon, CheckCircle2Icon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { DURATION, EASE_OUT } from "@/components/app/motion";
 import { LoadingButton } from "@/components/app/loading-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -21,7 +21,7 @@ interface AuthFormProps {
 
 function Message({ tone, text }: { tone: "error" | "success"; text: string }) {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
@@ -32,7 +32,7 @@ function Message({ tone, text }: { tone: "error" | "success"; text: string }) {
         {tone === "error" ? <AlertCircleIcon /> : <CheckCircle2Icon />}
         <AlertDescription>{text}</AlertDescription>
       </Alert>
-    </motion.div>
+    </m.div>
   );
 }
 

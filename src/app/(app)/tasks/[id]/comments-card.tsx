@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquareIcon, MoreHorizontalIcon, PencilIcon, ReplyIcon, Trash2Icon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { LoadingButton } from "@/components/app/loading-button";
@@ -188,7 +188,7 @@ function CommentItem({ comment, taskId, depth }: { comment: Comment; taskId: num
           </div>
           <AnimatePresence initial={false}>
             {mode === "reply" && (
-              <motion.div key="reply" {...reveal} className="overflow-hidden">
+              <m.div key="reply" {...reveal} className="overflow-hidden">
                 <div className="pt-2 pb-1">
                   <CommentBox
                     placeholder="Write a reply"
@@ -199,10 +199,10 @@ function CommentItem({ comment, taskId, depth }: { comment: Comment; taskId: num
                     onCancel={() => setMode("view")}
                   />
                 </div>
-              </motion.div>
+              </m.div>
             )}
             {showReplies && (
-              <motion.div key="replies" {...reveal} className="overflow-hidden">
+              <m.div key="replies" {...reveal} className="overflow-hidden">
                 <div className="mt-2 border-l pl-4">
                   {replies.isLoading ? (
                     <Skeleton className="h-10" />
@@ -216,7 +216,7 @@ function CommentItem({ comment, taskId, depth }: { comment: Comment; taskId: num
                     </ul>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
         </div>

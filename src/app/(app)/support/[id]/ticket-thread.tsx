@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SendIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { BackLink } from "@/components/app/back-link";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
@@ -31,7 +31,7 @@ const STATUS_OPTIONS = (Object.keys(TICKET_STATUS_LABEL) as TicketStatus[]).map(
 function Bubble({ message, mine }: { message: SupportMessage; mine: boolean }) {
   const name = message.from_staff ? (message.author ? `${message.author} (support)` : "Support") : message.author ?? "You";
   return (
-    <motion.li
+    <m.li
       layout="position"
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
@@ -50,7 +50,7 @@ function Bubble({ message, mine }: { message: SupportMessage; mine: boolean }) {
       <p className="px-1 text-xs text-muted-foreground">
         {name} · {message.id < 0 ? "Sending…" : formatDateTime(message.created_at)}
       </p>
-    </motion.li>
+    </m.li>
   );
 }
 
