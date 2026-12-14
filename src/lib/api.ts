@@ -108,3 +108,32 @@ export function api<T>(path: string, options?: RequestOptions) {
 export function authApi<T>(path: string, options?: RequestOptions) {
   return request<T>(`/api/auth/${path}`, { method: "POST", ...options });
 }
+
+/**
+ * Multipart upload through the proxy with progress. fetch can't report upload progress,
+ * so this uses XMLHttpRequest; errors come back as the same ApiError as `api`.
+ */
+export function uploadApi<T>(path: string, form: FormData, onProgress?: (fraction: number) => void): Promise<T> {
+  const clean = path.replace(/^\/+|\/+$/g, "");
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/proxy/${clean}`);
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total);
+    };
+    xhr.onerror = () => reject(new ApiError("The upload didn't go through. Check your connection and try again.", 0, null));
+    xhr.onload = () => {
+      let data: unknown = null;
+      try {
+        data = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+      } catch {
+        data = xhr.responseText;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(unwrap<T>(data));
+      if (xhr.status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+      reject(new ApiError(errorMessage(data, "That picture couldn't be used. Try another."), xhr.status, data));
+    };
+    xhr.send(form);
+  });
+}
