@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   // Behind nginx, set NEXT_COMPRESS=false and let nginx do zstd, Brotli or gzip.
   compress: process.env.NEXT_COMPRESS !== "false",
   poweredByHeader: false,
+  images: {
+    // AVIF where the browser takes it (about 20% smaller than WebP), WebP otherwise.
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 80],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
   turbopack: {
     rules: {
       "*.css": {
@@ -23,6 +29,10 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },
           { key: "Service-Worker-Allowed", value: "/" },
         ],
+      },
+      {
+        source: "/marketing/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
       },
       {
         source: "/icons/:path*",

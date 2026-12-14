@@ -75,7 +75,7 @@ const FEATURES = [
 
 export function Features() {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="reveal-children grid gap-4 sm:grid-cols-2">
       {FEATURES.map(({ icon: Icon, title, body, visual }) => (
         <li key={title} className="squircle flex flex-col justify-between gap-8 rounded-3xl border bg-card p-6 sm:p-7">
           <div className="flex h-24 items-center justify-center rounded-2xl bg-muted/40 px-4">{visual}</div>

@@ -224,3 +224,187 @@ html[data-motion="reduced"] *::after {
   background-size: 140% 140%;
   animation: mesh-drift 24s ease-in-out infinite;
 }
+
+/* ------------------------------------------------------------------ */
+/* Home page                                                           */
+/* Effects are gated by html[data-fx]: off (reduced motion), lite      */
+/* (phones, touch, weak or slow devices) and full. Before the tier is  */
+/* known the page renders as lite. Only transform, opacity and         */
+/* clip-path animate, so the GPU composites them without repainting.   */
+/* ------------------------------------------------------------------ */
+:root {
+  --brand-blue: oklch(0.6 0.16 255);
+  --brand-violet: oklch(0.58 0.18 295);
+  --brand-teal: oklch(0.62 0.11 175);
+  --brand-amber: oklch(0.7 0.14 70);
+  --grid-line: oklch(0.17 0 0 / 0.06);
+  --grid-weekend: oklch(0.17 0 0 / 0.018);
+}
+.dark {
+  --brand-blue: oklch(0.7 0.13 255);
+  --brand-violet: oklch(0.7 0.14 295);
+  --brand-teal: oklch(0.72 0.1 175);
+  --brand-amber: oklch(0.8 0.13 75);
+  --grid-line: oklch(1 0 0 / 0.06);
+  --grid-weekend: oklch(1 0 0 / 0.02);
+}
+
+/* Two weeks of day columns behind the hero, weekends shaded, fading out at the edges. */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, transparent calc(500% / 7), var(--grid-weekend) calc(500% / 7)),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
+  background-size: 50% 100%, calc(100% / 14) 100%;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 75%);
+}
+/* The pointer light: the same grid, brighter, shown only around the pointer. */
+.hero-light {
+  background-image: linear-gradient(to right, color-mix(in oklch, var(--brand-blue) 55%, transparent) 1px, transparent 1px);
+  background-size: calc(100% / 14) 100%;
+  mask-image: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), black, transparent 70%);
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+html[data-fx="full"] .hero[data-pointer="on"] .hero-light {
+  opacity: 1;
+}
+
+/* "Now": a playhead that crosses the schedule. Parked in lite and off, moving in full. */
+.hero-now {
+  left: 62%;
+}
+@keyframes hero-now-sweep {
+  from { transform: translateX(-62vw); }
+  to { transform: translateX(38vw); }
+}
+html[data-fx="full"] .hero-now {
+  animation: hero-now-sweep 22s linear infinite;
+}
+
+/* Soft colour fields. They drift only in full. */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+@keyframes aurora-a { to { transform: translate3d(8%, 6%, 0) scale(1.12); } }
+@keyframes aurora-b { to { transform: translate3d(-10%, 8%, 0) scale(0.92); } }
+@keyframes aurora-c { to { transform: translate3d(6%, -8%, 0) scale(1.08); } }
+html[data-fx="full"] .aurora-a { animation: aurora-a 19s ease-in-out infinite alternate; }
+html[data-fx="full"] .aurora-b { animation: aurora-b 25s ease-in-out infinite alternate; }
+html[data-fx="full"] .aurora-c { animation: aurora-c 31s ease-in-out infinite alternate; }
+html:not([data-fx="full"]) .aurora { will-change: auto; }
+
+/* Headline: each word rises into place, like tasks dropping onto a schedule. Runs before JS. */
+@keyframes word-rise {
+  from { opacity: 0; transform: translateY(0.42em); }
+  to { opacity: 1; transform: none; }
+}
+.hero-word {
+  animation: word-rise 900ms var(--ease-out-quint) both;
+  animation-delay: calc(70ms * var(--i, 0));
+}
+/* A highlighter bar under key words that grows in like a task bar on a timeline. */
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-mark {
+  position: relative;
+  isolation: isolate;
+}
+.hero-mark::after {
+  content: "";
+  position: absolute;
+  inset: auto -0.06em 0.06em;
+  height: 0.26em;
+  border-radius: 0.13em;
+  background: var(--mark, var(--brand-blue));
+  opacity: 0.28;
+  z-index: -1;
+  transform-origin: left;
+  animation: bar-grow 700ms var(--ease-out-quint) both;
+  animation-delay: calc(70ms * var(--i, 0) + 450ms);
+}
+
+/* Rotating word: the current word slides up in, the last one slides up out. */
+.rotating-word-item {
+  transition: transform 600ms var(--ease-out-quint), opacity 400ms ease-out;
+}
+.rotating-word-item[data-state="in"] { transform: none; opacity: 1; }
+.rotating-word-item[data-state="out"] { transform: translateY(-100%); opacity: 0; }
+.rotating-word-item[data-state="wait"] { transform: translateY(100%); opacity: 0; transition: none; }
+
+/* Live dot on the avatar stack. */
+@keyframes live-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.live-ring { animation: live-ring 2.4s ease-out infinite; }
+
+.scroll-progress { opacity: 0; }
+
+/* Scroll-driven effects, where the browser has scroll timelines and motion is allowed. */
+@supports (animation-timeline: view()) {
+  @keyframes stage-flatten {
+    from { transform: perspective(1600px) rotateX(16deg) scale(0.94) translateY(2%); }
+    to { transform: none; }
+  }
+  @keyframes drift-up {
+    to { transform: translateY(var(--drift, -48px)); }
+  }
+  @keyframes reveal-in {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes progress-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes header-solid {
+    to { border-color: var(--border); }
+  }
+
+  html:not([data-fx="off"]) .stage-screen {
+    transform-origin: 50% 0;
+    animation: stage-flatten linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  html:not([data-fx="off"]) .drift {
+    animation: drift-up linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 700px;
+  }
+  html:not([data-fx="off"]) .reveal,
+  html:not([data-fx="off"]) .reveal-children > * {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 70%;
+  }
+  html:not([data-fx="off"]) .scroll-progress {
+    opacity: 1;
+    transform-origin: left;
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+  html:not([data-fx="off"]) .header-solid {
+    animation: header-solid linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 64px;
+  }
+}
+
+/* Theme switch: the new theme spreads out from the toggle in a circle. */
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switch]::view-transition-new(root) {
+  animation: theme-reveal 600ms var(--ease-out-quint);
+}

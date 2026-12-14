@@ -33,7 +33,7 @@ export function Pricing({ plans, signedIn }: { plans: Plan[] | null; signedIn: b
 
   return (
     <div className="space-y-6">
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="reveal-children grid gap-4 md:grid-cols-3">
         {plans.map((plan) => {
           const isFeatured = plan.id === featured;
           const free = !Number(plan.price);

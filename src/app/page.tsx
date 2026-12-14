@@ -1,10 +1,12 @@
-import { ArrowRightIcon, LayersIcon } from "lucide-react";
+import { LayersIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { Features } from "@/components/marketing/features";
+import { FxTierSetter } from "@/components/marketing/fx-tier";
+import { Hero } from "@/components/marketing/hero";
 import { Pricing } from "@/components/marketing/pricing";
-import { ProductMock } from "@/components/marketing/product-mock";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { unwrap } from "@/lib/envelope";
 import { API_ROOT } from "@/lib/server/config";
@@ -17,7 +19,9 @@ export const metadata: Metadata = {
     title: "Project Planner",
     description: "Projects, tasks, roles with real ranks and live presence, in one calm workspace.",
     type: "website",
+    images: [{ url: "/marketing/og.png", width: 1200, height: 630, alt: "Project Planner: plan the work, keep everyone in step" }],
   },
+  twitter: { card: "summary_large_image", images: ["/marketing/og.png"] },
 };
 
 /** Public plans from the API, cached for five minutes. Null when the API can't be reached. */
@@ -49,7 +53,7 @@ function Logo() {
 function Section({ id, eyebrow, title, intro, children }: { id: string; eyebrow: string; title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24">
-      <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+      <div className="reveal mx-auto mb-10 max-w-2xl text-center sm:mb-14">
         <p className="text-sm font-medium text-muted-foreground">{eyebrow}</p>
         <h2 id={`${id}-title`} className="mt-2 text-3xl font-semibold sm:text-4xl">
           {title}
@@ -67,7 +71,8 @@ export default async function Home() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="sticky top-0 z-20 border-b border-transparent bg-background/70 backdrop-blur-lg supports-[backdrop-filter]:bg-background/55">
+      <FxTierSetter />
+      <header className="header-solid sticky top-0 z-30 border-b border-transparent bg-background/70 backdrop-blur-lg supports-[backdrop-filter]:bg-background/55">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-4 px-5 sm:px-8">
           <Logo />
           <nav aria-label="Sections" className="ml-6 hidden items-center gap-6 text-sm text-muted-foreground md:flex">
@@ -78,7 +83,8 @@ export default async function Home() {
               Features
             </a>
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             {signedIn ? (
               <Button asChild size="sm">
                 <Link href="/dashboard" prefetch>
@@ -87,7 +93,7 @@ export default async function Home() {
               </Button>
             ) : (
               <>
-                <Button asChild size="sm" variant="ghost">
+                <Button asChild size="sm" variant="ghost" className="max-[359px]:hidden">
                   <Link href="/login">Sign in</Link>
                 </Button>
                 <Button asChild size="sm">
@@ -97,40 +103,11 @@ export default async function Home() {
             )}
           </div>
         </div>
+        <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-[var(--brand-blue)] via-[var(--brand-violet)] to-[var(--brand-teal)]" />
       </header>
 
       <main className="flex-1">
-        {/* Hero: copy and a working miniature of the app. Kept short so pricing sits right under it. */}
-        <div className="relative isolate overflow-hidden">
-          <div aria-hidden className="bg-mesh animate-mesh absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pt-12 pb-10 sm:px-8 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:pt-24 lg:pb-16">
-            <div className="max-w-xl">
-              <a
-                href="#pricing"
-                className="inline-flex items-center gap-1.5 rounded-full border bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
-              >
-                Free for small teams
-                <ArrowRightIcon className="size-3" />
-              </a>
-              <h1 className="mt-5 text-4xl font-semibold sm:text-5xl lg:text-6xl">Plan the work. Keep everyone in step.</h1>
-              <p className="mt-5 text-lg text-muted-foreground">
-                Projects, tasks and due dates, with roles that know who decides and a live view of who&apos;s around. Calm by design.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row">
-                <Button asChild size="lg">
-                  <Link href={signedIn ? "/dashboard" : "/register"}>
-                    {signedIn ? "Open dashboard" : "Start free"}
-                    <ArrowRightIcon />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="bg-background/60">
-                  <a href="#pricing">See pricing</a>
-                </Button>
-              </div>
-            </div>
-            <ProductMock />
-          </div>
-        </div>
+        <Hero signedIn={signedIn} />
 
         <Section id="pricing" eyebrow="Pricing" title="Start free. Grow when the team does." intro="Every plan has every feature. Plans differ only in how many projects and people you can have.">
           <Pricing plans={plans} signedIn={signedIn} />
@@ -143,8 +120,8 @@ export default async function Home() {
         </div>
 
         <section aria-labelledby="cta-title" className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-          <div className="squircle relative isolate overflow-hidden rounded-3xl border px-6 py-12 text-center sm:px-12 sm:py-16">
-            <div aria-hidden className="bg-mesh absolute inset-0 -z-10" />
+          <div className="reveal squircle relative isolate overflow-hidden rounded-3xl border px-6 py-12 text-center sm:px-12 sm:py-16">
+            <div aria-hidden className="bg-mesh animate-mesh absolute inset-0 -z-10" />
             <h2 id="cta-title" className="text-3xl font-semibold sm:text-4xl">
               Your next project starts here
             </h2>
