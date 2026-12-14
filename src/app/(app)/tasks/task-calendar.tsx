@@ -155,7 +155,7 @@ export function TaskCalendar({ filters }: { filters: CalendarFilters }) {
                     aria-label={`${format(day, "EEEE d MMMM")}, ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`}
                     className={cn(
                       "group relative flex min-h-14 flex-col items-stretch gap-1 border-b border-r p-1 text-left outline-none transition-colors duration-150 sm:min-h-24 sm:p-1.5",
-                      "[&:nth-child(7n)]:border-r-0 hover:bg-muted/50 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring/50",
+                      "[&:nth-child(7n)]:border-r-0 hover:bg-muted/50 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring/70",
                       !inMonth && "bg-muted/25 text-muted-foreground/60",
                       isSelected && "bg-accent/60 hover:bg-accent/60",
                     )}

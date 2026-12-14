@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BellOffIcon, CheckCheckIcon, CheckIcon } from "lucide-react";
+import { CheckCheckIcon, CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { LoadingButton } from "@/components/app/loading-button";
@@ -109,7 +109,24 @@ export function NotificationsView() {
           ) : query.error ? (
             <ErrorState error={query.error} />
           ) : !query.data?.results.length ? (
-            <EmptyState icon={<BellOffIcon />} title={filter === "unread" ? "You're all caught up" : "No notifications"} />
+            <EmptyState
+              illustration="inbox"
+              title={filter === "unread" ? "You're all caught up" : "No notifications"}
+              description={filter === "unread" ? "New activity on your projects and tasks shows up here." : "You'll hear about assignments, mentions and invitations here."}
+              action={
+                filter === "unread" && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setFilter("all");
+                      setPage(1);
+                    }}
+                  >
+                    See all notifications
+                  </Button>
+                )
+              }
+            />
           ) : (
             <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>
               <Card className="gap-0 overflow-hidden py-0">

@@ -81,7 +81,7 @@ export function TaskDetail({ id }: { id: number }) {
       <FadeIn className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-xl font-semibold tracking-tight break-words sm:text-2xl">{task.name}</h1>
+            <h1 className="text-xl font-semibold break-words sm:text-2xl">{task.name}</h1>
             <StatusBadge value={task.status} />
           </div>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">

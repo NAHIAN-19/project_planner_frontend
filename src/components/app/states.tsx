@@ -2,6 +2,7 @@ import { AlertCircleIcon, InboxIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Illustration, type IllustrationKind } from "./illustration";
 
 export function ErrorState({ error, title = "Couldn't load this" }: { error: unknown; title?: string }) {
   const message = error instanceof Error ? error.message : "Something went wrong. Please try again.";
@@ -18,15 +19,23 @@ interface EmptyStateProps {
   title: string;
   description?: string;
   icon?: React.ReactNode;
+  /** A drawn illustration; takes the place of the icon. */
+  illustration?: IllustrationKind;
   action?: React.ReactNode;
   className?: string;
 }
 
-export function EmptyState({ title, description, icon, action, className }: EmptyStateProps) {
+export function EmptyState({ title, description, icon, illustration, action, className }: EmptyStateProps) {
   return (
     <Empty className={className ?? "border"}>
       <EmptyHeader>
-        <EmptyMedia variant="icon">{icon ?? <InboxIcon />}</EmptyMedia>
+        {illustration ? (
+          <EmptyMedia>
+            <Illustration kind={illustration} />
+          </EmptyMedia>
+        ) : (
+          <EmptyMedia variant="icon">{icon ?? <InboxIcon />}</EmptyMedia>
+        )}
         <EmptyTitle>{title}</EmptyTitle>
         {description && <EmptyDescription>{description}</EmptyDescription>}
       </EmptyHeader>

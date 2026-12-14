@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { UsersIcon } from "lucide-react";
 import { DataPagination } from "@/components/app/data-pagination";
 import { ListToolbar } from "@/components/app/entity-list";
 import { FilterSelect } from "@/components/app/filter-select";
@@ -11,6 +10,7 @@ import { StatusBadge } from "@/components/app/status-badge";
 import { useAuth } from "@/components/auth-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -63,7 +63,18 @@ export function AdminUsers() {
       ) : query.error ? (
         <ErrorState error={query.error} />
       ) : !query.data?.results.length ? (
-        <EmptyState icon={<UsersIcon />} title="No users found" />
+        <EmptyState
+          illustration={list.isFiltered ? "search" : "people"}
+          title="No users found"
+          description={list.isFiltered ? "Try another search, role or status." : undefined}
+          action={
+            list.isFiltered && (
+              <Button variant="outline" onClick={list.reset}>
+                Clear filters
+              </Button>
+            )
+          }
+        />
       ) : (
         <div className={cn("transition-opacity duration-150", query.isPlaceholderData && "opacity-60")}>
           <Card className="gap-0 py-0">

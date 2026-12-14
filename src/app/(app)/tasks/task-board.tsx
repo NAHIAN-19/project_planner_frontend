@@ -120,7 +120,7 @@ function BoardCard({ task, quickActions, pendingStatus, disabled, onStatus }: Bo
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: DURATION.base, ease: EASE_OUT, layout: { duration: DURATION.slow, ease: EASE_OUT } }}
-      className="group relative rounded-lg border bg-card p-3 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 hover:shadow-sm has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/50"
+      className="group relative rounded-lg border bg-card p-3 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 hover:shadow-sm has-[a:focus-visible]:ring-[3px] has-[a:focus-visible]:ring-ring/70"
     >
       <Link
         href={`/tasks/${task.id}`}

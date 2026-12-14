@@ -35,7 +35,18 @@ export function ProfileView({ username }: { username: string }) {
 
   if (query.isLoading) return <ProfileSkeleton />;
   if (query.error instanceof ApiError && query.error.status === 404) {
-    return <EmptyState title="No one by that name" description={`There's no active account called ${username}.`} />;
+    return (
+      <EmptyState
+        illustration="people"
+        title="No one by that name"
+        description={`There's no active account called ${username}.`}
+        action={
+          <Button asChild variant="outline">
+            <Link href="/dashboard">Back to dashboard</Link>
+          </Button>
+        }
+      />
+    );
   }
   if (query.error || !query.data) return <ErrorState error={query.error} />;
 
@@ -54,7 +65,7 @@ export function ProfileView({ username }: { username: string }) {
           <PresenceDot presence={person.presence} className="right-1 bottom-1 size-3.5 ring-[3px] ring-background" />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{fullName || person.username}</h1>
+          <h1 className="truncate text-2xl font-semibold">{fullName || person.username}</h1>
           <p className="truncate text-sm text-muted-foreground">
             @{person.username}
             {person.job_title && <> · {person.job_title}</>}

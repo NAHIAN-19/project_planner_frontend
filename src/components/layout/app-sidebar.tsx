@@ -72,7 +72,7 @@ export function AppSidebar() {
                 <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                   <LayersIcon className="size-4" />
                 </span>
-                <span className="font-semibold tracking-tight">Project Planner</span>
+                <span className="font-semibold">Project Planner</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

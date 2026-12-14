@@ -72,7 +72,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
           onClick={() => fileRef.current?.click()}
           disabled={upload.isPending}
           aria-label="Change photo"
-          className="group relative rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="group relative rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/70"
         >
           <Avatar className="size-16">
             {profile.profile_picture && <AvatarImage src={profile.profile_picture} alt="" className="object-cover" />}
