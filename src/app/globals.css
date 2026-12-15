@@ -224,3 +224,193 @@ html[data-motion="reduced"] *::after {
   background-size: 140% 140%;
   animation: mesh-drift 24s ease-in-out infinite;
 }
+
+/* ------------------------------------------------------------------ */
+/* Home page                                                           */
+/* Effects are gated by html[data-fx]: off (reduced motion), lite      */
+/* (phones, touch, weak or slow devices) and full. Before the tier is  */
+/* known the page renders as lite. Only transform, opacity and         */
+/* clip-path animate, so the GPU composites them without repainting.   */
+/* ------------------------------------------------------------------ */
+@property --hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 262;
+}
+:root {
+  --brand-blue: oklch(0.6 0.16 255);
+  --brand-violet: oklch(0.58 0.18 295);
+  --brand-rose: oklch(0.6 0.17 345);
+  --brand-teal: oklch(0.62 0.11 175);
+  --brand-amber: oklch(0.7 0.14 70);
+}
+.dark {
+  --brand-blue: oklch(0.7 0.13 255);
+  --brand-violet: oklch(0.7 0.14 295);
+  --brand-rose: oklch(0.72 0.13 345);
+  --brand-teal: oklch(0.72 0.1 175);
+  --brand-amber: oklch(0.8 0.13 75);
+}
+
+/* The home page's brand colour. --hue moves between 262 (blue), 295 (violet) and 330 (rose),
+   written by BrandCycle; without it the page stays blue. Lightness and chroma are fixed so
+   every hue keeps white text above 5.5:1 in light, and dark text above 9.9:1 in dark, and the
+   colour as text on the page background above 5.4:1. The home page's primary is this colour,
+   so its buttons, logo and focus marks follow it. */
+.home-brand {
+  --brand: oklch(0.52 0.16 var(--hue));
+  --brand-fg: oklch(0.99 0 0);
+  --brand-soft: oklch(0.52 0.16 var(--hue) / 0.1);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-fg);
+}
+.dark .home-brand {
+  --brand: oklch(0.8 0.1 var(--hue));
+  --brand-fg: oklch(0.16 0 0);
+  --brand-soft: oklch(0.8 0.1 var(--hue) / 0.12);
+}
+
+/* Particles fade in once drawn, and sit under a soft vignette so the headline stays clear. */
+.particles {
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 40%, transparent 85%);
+  animation: particles-in 900ms ease-out both 200ms;
+}
+@keyframes particles-in { from { opacity: 0; } }
+
+/* The colour field behind the plans, faded at the top and bottom. */
+.field-fade {
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+
+/* The tour's active tab fills while it waits for the next slide. */
+@keyframes tour-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tour-fill { animation: tour-fill linear both; }
+html[data-fx="off"] .tour-fill { display: none; }
+
+/* Soft colour fields. They drift only in full. */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+}
+@keyframes aurora-a { to { transform: translate3d(8%, 6%, 0) scale(1.12); } }
+@keyframes aurora-b { to { transform: translate3d(-10%, 8%, 0) scale(0.92); } }
+@keyframes aurora-c { to { transform: translate3d(6%, -8%, 0) scale(1.08); } }
+html[data-fx="full"] .aurora-a { animation: aurora-a 19s ease-in-out infinite alternate; }
+html[data-fx="full"] .aurora-b { animation: aurora-b 25s ease-in-out infinite alternate; }
+html[data-fx="full"] .aurora-c { animation: aurora-c 31s ease-in-out infinite alternate; }
+html:not([data-fx="full"]) .aurora { will-change: auto; }
+
+/* Headline: each word rises into place, like tasks dropping onto a schedule. Runs before JS. */
+@keyframes word-rise {
+  from { opacity: 0; transform: translateY(0.42em); }
+  to { opacity: 1; transform: none; }
+}
+.hero-word {
+  animation: word-rise 900ms var(--ease-out-quint) both;
+  animation-delay: calc(70ms * var(--i, 0));
+}
+/* A highlighter bar under key words that grows in like a task bar on a timeline. */
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-mark {
+  position: relative;
+  isolation: isolate;
+}
+.hero-mark::after {
+  content: "";
+  position: absolute;
+  inset: auto -0.06em 0.06em;
+  height: 0.26em;
+  border-radius: 0.13em;
+  background: var(--mark, var(--brand-blue));
+  opacity: 0.28;
+  z-index: -1;
+  transform-origin: left;
+  animation: bar-grow 700ms var(--ease-out-quint) both;
+  animation-delay: calc(70ms * var(--i, 0) + 450ms);
+}
+
+/* Rotating word: the current word slides up in, the last one slides up out. */
+.rotating-word-item {
+  transition: transform 600ms var(--ease-out-quint), opacity 400ms ease-out;
+}
+.rotating-word-item[data-state="in"] { transform: none; opacity: 1; }
+.rotating-word-item[data-state="out"] { transform: translateY(-100%); opacity: 0; }
+.rotating-word-item[data-state="wait"] { transform: translateY(100%); opacity: 0; transition: none; }
+
+/* Live dot on the avatar stack. */
+@keyframes live-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.live-ring { animation: live-ring 2.4s ease-out infinite; }
+
+.scroll-progress { opacity: 0; }
+
+/* Scroll-driven effects, where the browser has scroll timelines and motion is allowed. */
+@supports (animation-timeline: view()) {
+  @keyframes stage-flatten {
+    from { transform: perspective(1600px) rotateX(16deg) scale(0.94) translateY(2%); }
+    to { transform: none; }
+  }
+  @keyframes drift-up {
+    to { transform: translateY(var(--drift, -48px)); }
+  }
+  @keyframes reveal-in {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes progress-grow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes header-solid {
+    to { border-color: var(--border); }
+  }
+
+  html:not([data-fx="off"]) .stage-screen {
+    transform-origin: 50% 0;
+    animation: stage-flatten linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  html:not([data-fx="off"]) .drift {
+    animation: drift-up linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 700px;
+  }
+  html:not([data-fx="off"]) .reveal,
+  html:not([data-fx="off"]) .reveal-children > * {
+    animation: reveal-in linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 70%;
+  }
+  html:not([data-fx="off"]) .scroll-progress {
+    opacity: 1;
+    transform-origin: left;
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+  html:not([data-fx="off"]) .header-solid {
+    animation: header-solid linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 64px;
+  }
+}
+
+/* Theme switch: the new theme spreads out from the toggle in a circle. */
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+html[data-theme-switch]::view-transition-old(root),
+html[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-switch]::view-transition-new(root) {
+  animation: theme-reveal 600ms var(--ease-out-quint);
+}

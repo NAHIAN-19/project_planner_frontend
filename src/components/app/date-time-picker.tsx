@@ -2,12 +2,21 @@
 
 import { format } from "date-fns";
 import { CalendarIcon, XIcon } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+
+// The day picker only loads when the popover first opens (or its button is hovered),
+// keeping react-day-picker out of every form's first load.
+const loadCalendar = () => import("@/components/ui/calendar");
+const Calendar = dynamic(() => loadCalendar().then((m) => m.Calendar), {
+  ssr: false,
+  loading: () => <Skeleton className="m-3 h-[17rem] w-[15.5rem] rounded-lg" />,
+});
 
 interface DateTimePickerProps {
   id?: string;
@@ -41,7 +50,7 @@ export function DateTimePicker({ id, value, onChange, required, minDate = startO
   return (
     <div className="flex gap-2">
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
+        <PopoverTrigger asChild onPointerEnter={loadCalendar} onFocus={loadCalendar}>
           <Button
             id={id}
             type="button"

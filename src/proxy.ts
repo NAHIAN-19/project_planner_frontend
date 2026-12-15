@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Pages a signed-out visitor may open. Everything else needs a session. */
-const PUBLIC_PATHS = ["/login", "/register", "/verify", "/forgot-password", "/reset-password", "/invite/accept", "/offline"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/verify", "/forgot-password", "/reset-password", "/invite/accept", "/offline"];
 /** Pages a signed-in user has no reason to see. */
 const GUEST_ONLY_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 const matches = (pathname: string, paths: string[]) =>
-  paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  paths.some((path) => pathname === path || (path !== "/" && pathname.startsWith(`${path}/`)));
 
 /**
  * Optimistic auth check based on the refresh cookie's presence. The real check
@@ -28,5 +28,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)"],
+  matcher: ["/((?!api|media|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)"],
 };

@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangleIcon, ArrowRightIcon, BellIcon, CalendarClockIcon, ShieldCheckIcon } from "lucide-react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import Link from "next/link";
 import { DURATION, EASE_OUT, StaggerItem, StaggerList } from "@/components/app/motion";
 import { PageHeader } from "@/components/app/page-header";
@@ -80,7 +80,7 @@ function Breakdown({ counts, order, total }: { counts: Record<string, number | u
     <div className="space-y-3">
       <div className="flex h-2 overflow-hidden rounded-full bg-muted">
         {rows.map((row, i) => (
-          <motion.span
+          <m.span
             key={row.key}
             className={cn("h-full", BAR[row.key])}
             initial={{ width: 0 }}

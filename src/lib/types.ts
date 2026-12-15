@@ -226,6 +226,8 @@ export interface Profile {
   first_name: string;
   last_name: string;
   profile_picture: string | null;
+  /** 128px copy for small places. */
+  profile_picture_small: string | null;
   phone_number: string | null;
   owned_projects_count: number;
   participated_projects_count: number;
@@ -248,6 +250,7 @@ export interface PublicProfile {
   job_title: string;
   bio: string;
   avatar: string | null;
+  avatar_small: string | null;
   date_joined: string;
   presence: Presence;
   shared_projects: Array<{ id: number; name: string }>;

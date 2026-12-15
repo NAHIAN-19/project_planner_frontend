@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LaptopIcon, LogOutIcon, MonitorSmartphoneIcon, SmartphoneIcon, TabletIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
 import { DURATION, EASE_OUT } from "@/components/app/motion";
@@ -81,7 +81,7 @@ export function DevicesCard() {
               const device = describeDevice(session.user_agent);
               const Icon = ICON[device.kind];
               return (
-                <motion.li
+                <m.li
                   key={session.id}
                   layout
                   exit={{ opacity: 0, height: 0 }}
@@ -112,7 +112,7 @@ export function DevicesCard() {
                       Sign out
                     </Button>
                   )}
-                </motion.li>
+                </m.li>
               );
             })}
           </AnimatePresence>

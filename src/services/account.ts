@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { api, uploadApi } from "@/lib/api";
 import type {
   AdminPayment,
   BillingConfig,
@@ -38,14 +38,21 @@ interface ProfileUpdateResponse {
   email_change?: string;
 }
 
+export interface AvatarUrls {
+  avatar: string | null;
+  avatar_small: string | null;
+}
+
 export const profileService = {
   get: () => api<Profile>("users/profile"),
   update: (input: ProfileUpdate) => api<ProfileUpdateResponse>("users/profile", { method: "PATCH", body: input }),
-  uploadPicture: (file: File) => {
+  /** The server crops, strips metadata and stores 512px and 128px WebP copies. */
+  uploadAvatar: (image: Blob, name: string, onProgress?: (fraction: number) => void) => {
     const form = new FormData();
-    form.append("profile_picture", file);
-    return api<ProfileUpdateResponse>("users/profile", { method: "PATCH", body: form });
+    form.append("image", image, name);
+    return uploadApi<AvatarUrls>("users/profile/avatar", form, onProgress);
   },
+  removeAvatar: () => api<null>("users/profile/avatar", { method: "DELETE" }),
 };
 
 export const peopleService = {

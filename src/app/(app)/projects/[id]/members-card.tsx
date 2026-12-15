@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { CrownIcon, LogOutIcon, UserMinusIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
@@ -73,7 +73,7 @@ export function MembersCard({ project, can }: MembersCardProps) {
             const outranked = !member.is_owner && member.rank < can.rank;
             const canAssign = can.assignRoles && outranked && member.role?.id != null && assignable.length > 0;
             return (
-              <motion.li
+              <m.li
                 key={member.id}
                 layout
                 initial={{ opacity: 0, height: 0 }}
@@ -141,7 +141,7 @@ export function MembersCard({ project, can }: MembersCardProps) {
                     <TooltipContent>Remove</TooltipContent>
                   </Tooltip>
                 )}
-              </motion.li>
+              </m.li>
             );
           })}
         </AnimatePresence>
