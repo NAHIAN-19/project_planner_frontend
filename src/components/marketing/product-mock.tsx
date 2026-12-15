@@ -2,6 +2,7 @@
 
 import { CalendarDaysIcon, CheckIcon, KanbanSquareIcon, LayersIcon, ListIcon } from "lucide-react";
 import { useState } from "react";
+import { Face, type PersonKey } from "@/components/marketing/face";
 import { cn } from "@/lib/utils";
 
 type View = "list" | "board" | "calendar";
@@ -11,17 +12,17 @@ interface MockTask {
   id: number;
   name: string;
   priority: "Urgent" | "High" | "Medium";
-  who: string;
+  who: PersonKey;
   day: number;
   status: Status;
 }
 
 const START: MockTask[] = [
-  { id: 1, name: "Write launch copy", priority: "High", who: "AR", day: 3, status: "done" },
-  { id: 2, name: "Review pricing page", priority: "Urgent", who: "MK", day: 4, status: "doing" },
-  { id: 3, name: "Pick final fonts", priority: "Medium", who: "JS", day: 9, status: "doing" },
-  { id: 4, name: "QA on small phones", priority: "High", who: "AR", day: 11, status: "todo" },
-  { id: 5, name: "Send beta invites", priority: "Medium", who: "MK", day: 16, status: "todo" },
+  { id: 1, name: "Write launch copy", priority: "High", who: "ar", day: 3, status: "done" },
+  { id: 2, name: "Review pricing page", priority: "Urgent", who: "mk", day: 4, status: "doing" },
+  { id: 3, name: "Pick final fonts", priority: "Medium", who: "js", day: 9, status: "doing" },
+  { id: 4, name: "QA on small phones", priority: "High", who: "ar", day: 11, status: "todo" },
+  { id: 5, name: "Send beta invites", priority: "Medium", who: "mk", day: 16, status: "todo" },
 ];
 
 const DOT: Record<MockTask["priority"], string> = { Urgent: "bg-destructive", High: "bg-warning", Medium: "bg-info" };
@@ -55,12 +56,8 @@ function Check({ task, onToggle }: { task: MockTask; onToggle: (id: number) => v
   );
 }
 
-function Who({ initials }: { initials: string }) {
-  return (
-    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-medium text-muted-foreground">
-      {initials}
-    </span>
-  );
+function Who({ who }: { who: PersonKey }) {
+  return <Face who={who} size={20} />;
 }
 
 /**
@@ -126,7 +123,7 @@ export function ProductMock() {
 
         <div className="h-1.5 overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-foreground transition-[width] duration-500 ease-out"
+            className="h-full rounded-full bg-[var(--brand)] transition-[width,background-color] duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -144,7 +141,7 @@ export function ProductMock() {
                     <span className={cn("size-1.5 rounded-full", DOT[task.priority])} />
                     {task.priority}
                   </span>
-                  <Who initials={task.who} />
+                  <Who who={task.who} />
                 </li>
               ))}
             </ul>
@@ -174,7 +171,7 @@ export function ProductMock() {
                             </span>
                             <span className="mt-2 flex items-center justify-between">
                               <span className={cn("size-1.5 rounded-full", DOT[task.priority])} />
-                              <Who initials={task.who} />
+                              <Who who={task.who} />
                             </span>
                           </button>
                         </li>

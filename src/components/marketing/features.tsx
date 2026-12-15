@@ -1,3 +1,4 @@
+import { Face } from "@/components/marketing/face";
 import { BellIcon, CalendarDaysIcon, ShieldCheckIcon, SmartphoneIcon } from "lucide-react";
 
 const FEATURES = [
@@ -27,14 +28,16 @@ const FEATURES = [
     body: "See who's active right now and when others were last in, and get told the moment something changes.",
     visual: (
       <div aria-hidden className="flex items-center gap-3 text-xs">
-        {[
-          ["AR", "bg-success", "Active now"],
-          ["MK", "bg-warning", "5 min ago"],
-          ["JS", "bg-muted-foreground/40", "Yesterday"],
-        ].map(([who, dot, when]) => (
+        {(
+          [
+            ["ar", "bg-success", "Active now"],
+            ["mk", "bg-warning", "5 min ago"],
+            ["js", "bg-muted-foreground/40", "Yesterday"],
+          ] as const
+        ).map(([who, dot, when]) => (
           <span key={who} className="flex flex-col items-center gap-1.5">
-            <span className="relative flex size-9 items-center justify-center rounded-full bg-muted font-medium">
-              {who}
+            <span className="relative flex">
+              <Face who={who} size={36} />
               <span className={`absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-card ${dot}`} />
             </span>
             <span className="text-muted-foreground">{when}</span>
@@ -52,7 +55,7 @@ const FEATURES = [
         {[3, 2, 1].map((n, col) => (
           <div key={col} className="space-y-1.5 rounded-lg bg-muted/70 p-1.5">
             {Array.from({ length: n }, (_, i) => (
-              <span key={i} className="block h-4 rounded bg-card shadow-xs" />
+              <span key={i} className="block h-4 rounded bg-card shadow-xs first:bg-[var(--brand-soft)]" />
             ))}
           </div>
         ))}
@@ -81,7 +84,7 @@ export function Features() {
           <div className="flex h-24 items-center justify-center rounded-2xl bg-muted/40 px-4">{visual}</div>
           <div>
             <h3 className="flex items-center gap-2 text-base font-semibold">
-              <Icon className="size-4 text-muted-foreground" />
+              <Icon className="size-4 text-[var(--brand)] transition-colors" />
               {title}
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">{body}</p>

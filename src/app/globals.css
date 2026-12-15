@@ -232,54 +232,60 @@ html[data-motion="reduced"] *::after {
 /* known the page renders as lite. Only transform, opacity and         */
 /* clip-path animate, so the GPU composites them without repainting.   */
 /* ------------------------------------------------------------------ */
+@property --hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 262;
+}
 :root {
   --brand-blue: oklch(0.6 0.16 255);
   --brand-violet: oklch(0.58 0.18 295);
+  --brand-rose: oklch(0.6 0.17 345);
   --brand-teal: oklch(0.62 0.11 175);
   --brand-amber: oklch(0.7 0.14 70);
-  --grid-line: oklch(0.17 0 0 / 0.06);
-  --grid-weekend: oklch(0.17 0 0 / 0.018);
 }
 .dark {
   --brand-blue: oklch(0.7 0.13 255);
   --brand-violet: oklch(0.7 0.14 295);
+  --brand-rose: oklch(0.72 0.13 345);
   --brand-teal: oklch(0.72 0.1 175);
   --brand-amber: oklch(0.8 0.13 75);
-  --grid-line: oklch(1 0 0 / 0.06);
-  --grid-weekend: oklch(1 0 0 / 0.02);
 }
 
-/* Two weeks of day columns behind the hero, weekends shaded, fading out at the edges. */
-.hero-grid {
-  background-image:
-    linear-gradient(to right, transparent calc(500% / 7), var(--grid-weekend) calc(500% / 7)),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px);
-  background-size: 50% 100%, calc(100% / 14) 100%;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 30%, transparent 75%);
+/* The home page's brand colour. --hue moves between 262 (blue), 295 (violet) and 330 (rose),
+   written by BrandCycle; without it the page stays blue. Lightness and chroma are fixed so
+   every hue keeps white text above 5.5:1 in light, and dark text above 9.9:1 in dark, and the
+   colour as text on the page background above 5.4:1. The home page's primary is this colour,
+   so its buttons, logo and focus marks follow it. */
+.home-brand {
+  --brand: oklch(0.52 0.16 var(--hue));
+  --brand-fg: oklch(0.99 0 0);
+  --brand-soft: oklch(0.52 0.16 var(--hue) / 0.1);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-fg);
 }
-/* The pointer light: the same grid, brighter, shown only around the pointer. */
-.hero-light {
-  background-image: linear-gradient(to right, color-mix(in oklch, var(--brand-blue) 55%, transparent) 1px, transparent 1px);
-  background-size: calc(100% / 14) 100%;
-  mask-image: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), black, transparent 70%);
-  opacity: 0;
-  transition: opacity 400ms ease-out;
-}
-html[data-fx="full"] .hero[data-pointer="on"] .hero-light {
-  opacity: 1;
+.dark .home-brand {
+  --brand: oklch(0.8 0.1 var(--hue));
+  --brand-fg: oklch(0.16 0 0);
+  --brand-soft: oklch(0.8 0.1 var(--hue) / 0.12);
 }
 
-/* "Now": a playhead that crosses the schedule. Parked in lite and off, moving in full. */
-.hero-now {
-  left: 62%;
+/* Particles fade in once drawn, and sit under a soft vignette so the headline stays clear. */
+.particles {
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, black 40%, transparent 85%);
+  animation: particles-in 900ms ease-out both 200ms;
 }
-@keyframes hero-now-sweep {
-  from { transform: translateX(-62vw); }
-  to { transform: translateX(38vw); }
+@keyframes particles-in { from { opacity: 0; } }
+
+/* The colour field behind the plans, faded at the top and bottom. */
+.field-fade {
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
 }
-html[data-fx="full"] .hero-now {
-  animation: hero-now-sweep 22s linear infinite;
-}
+
+/* The tour's active tab fills while it waits for the next slide. */
+@keyframes tour-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tour-fill { animation: tour-fill linear both; }
+html[data-fx="off"] .tour-fill { display: none; }
 
 /* Soft colour fields. They drift only in full. */
 .aurora {

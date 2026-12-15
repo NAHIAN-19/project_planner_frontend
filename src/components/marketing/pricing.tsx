@@ -4,6 +4,13 @@ import { Button } from "@/components/ui/button";
 import type { Plan } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** Words for each plan the API sends, by plan name. A plan the page doesn't know gets none. */
+const COPY: Record<string, { tagline: string; perks: string[] }> = {
+  basic: { tagline: "Free, no card needed", perks: ["Every view and feature", "Upgrade whenever you're ready"] },
+  pro: { tagline: "For growing teams", perks: ["Everything in Basic", "Pay by card, bank transfer or mobile money", "Change plan or cancel from Billing"] },
+  enterprise: { tagline: "For whole organisations", perks: ["Everything in Pro", "Room for every team in the company", "Pay by bank transfer if cards don't suit"] },
+};
+
 const EVERY_PLAN = ["Board, list and calendar views", "Roles with ranks and permissions", "Live notifications and presence", "Card, bank or mobile money billing"];
 
 const limit = (value: number, one: string, many: string) =>
@@ -37,18 +44,22 @@ export function Pricing({ plans, signedIn }: { plans: Plan[] | null; signedIn: b
         {plans.map((plan) => {
           const isFeatured = plan.id === featured;
           const free = !Number(plan.price);
+          const copy = COPY[plan.name];
           return (
             <li
               key={plan.id}
               className={cn(
                 "squircle relative flex flex-col rounded-3xl border bg-card p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md",
-                isFeatured && "border-foreground/80 shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)] md:-my-2 md:py-8",
+                isFeatured && "border-[var(--brand)] shadow-[0_20px_40px_-24px_rgb(0_0_0/0.35)] md:-my-2 md:py-8",
               )}
             >
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold">{plan.label}</h3>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-semibold">{plan.label}</h3>
+                  {copy && <p className="mt-0.5 text-sm text-muted-foreground">{copy.tagline}</p>}
+                </div>
                 {isFeatured && (
-                  <span className="rounded-full bg-foreground px-2.5 py-0.5 text-xs font-medium text-background">Most picked</span>
+                  <span className="shrink-0 rounded-full bg-[var(--brand)] px-2.5 py-0.5 text-xs font-medium text-[var(--brand-fg)] transition-colors">Most picked</span>
                 )}
               </div>
               <p className="mt-4 flex items-baseline gap-1">
@@ -56,15 +67,17 @@ export function Pricing({ plans, signedIn }: { plans: Plan[] | null; signedIn: b
                 {!free && <span className="text-sm text-muted-foreground">/ {plan.duration_days === 30 ? "month" : `${plan.duration_days} days`}</span>}
               </p>
               {plan.description && <p className="mt-2 text-sm text-muted-foreground">{plan.description}</p>}
-              <ul className="mt-6 flex-1 space-y-2.5 text-sm">
-                <li className="flex items-center gap-2.5">
-                  <CheckIcon className="size-4 shrink-0" />
-                  {limit(plan.max_projects, "project", "projects")}
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckIcon className="size-4 shrink-0" />
-                  {limit(plan.max_members_per_project, "member", "members")} per project
-                </li>
+              <ul className="mt-6 flex-1 space-y-2.5 border-t pt-6 text-sm">
+                {[
+                  limit(plan.max_projects, "project", "projects"),
+                  `${limit(plan.max_members_per_project, "member", "members")} per project`,
+                  ...(copy?.perks ?? []),
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-2.5">
+                    <CheckIcon className="mt-0.5 size-4 shrink-0 text-[var(--brand)]" />
+                    {line}
+                  </li>
+                ))}
               </ul>
               <Button asChild size="lg" variant={isFeatured ? "default" : "outline"} className="mt-6 w-full">
                 <Link href={signedIn ? "/billing" : "/register"}>
@@ -75,6 +88,7 @@ export function Pricing({ plans, signedIn }: { plans: Plan[] | null; signedIn: b
           );
         })}
       </ul>
+      <p className="text-center text-xs text-muted-foreground">Prices in US dollars, billed monthly. Cancel from Billing and your plan stays until the period ends, then moves to Basic.</p>
       <p className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <span className="font-medium text-foreground">Every plan includes</span>
         {EVERY_PLAN.map((item) => (
